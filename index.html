@@ -245,6 +245,7 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 .tried button.on{background:var(--soft);border-color:var(--g);color:var(--g);font-weight:700}
 .last{font-size:14px;color:var(--mute);margin-top:6px}
 .hist{margin-top:6px;font-size:14px;color:var(--mute)}.hist summary{cursor:pointer;min-height:32px}.hist summary span{color:var(--g);margin-left:4px}.hist ul{list-style:none;margin:6px 0 0;padding:8px 10px;background:var(--soft);border-radius:10px}.hist li{padding:3px 0;color:var(--ink)}.hist li span{display:inline-block;width:3.6em;color:var(--mute)}
+.lact{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.lact .sm{flex:1;min-height:40px;font-size:14px;padding:4px 10px}
 .inl{margin-top:10px;background:var(--soft);border-radius:12px;padding:12px}
 .inl .g2{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:520px){.inl .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -551,7 +552,7 @@ const who=id=>!id||id===me?'我':(names[id]||'夥伴');
 /* ================= 跟進名單 ================= */
 $('#lSource').innerHTML=SOURCES.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 $('#lStage').innerHTML=STAGES.filter(s=>s[0]!=='joined').map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
-let lEdit=null,lScope=store.get('lscope','me'),lf='all',openLog=null,openJoin=null,lPending=false,delArm=false;
+let lArm=null,lEdit=null,lScope=store.get('lscope','me'),lf='all',openLog=null,openJoin=null,lPending=false,delArm=false;
 function resetLead(src){lEdit=null;delArm=false;$('#lName').value='';$('#lSource').value=src||'grab';$('#lStage').value='wa';$('#lInterest').value='還不知道';$('#lNext').value=addDays(TODAY,2);$('#lNote').value='';$('#lFormTitle').textContent='記一個名單';$('#lSave').textContent='存進名單';$('#lCancel').style.display='none';$('#lDel').style.display='none';$('#lDel').textContent='刪除'}
 resetLead();
 $('#lCancel').addEventListener('click',()=>resetLead());
@@ -592,7 +593,8 @@ function drawLeads(){
     ${last?((v.log||[]).length>1?`<details class="hist"><summary>最近：${esc(last.d.slice(5))} ${esc(last.t)}<span>（看全部 ${(v.log||[]).length} 筆）</span></summary><ul>${(v.log||[]).slice().reverse().map(l=>`<li><span>${esc(l.d.slice(5))}</span>${esc(l.t)}</li>`).join('')}</ul></details>`:`<div class="last">最近：${esc(last.d.slice(5))} ${esc(last.t)}</div>`):''}
     <div class="lrow"><select data-lstg="${esc(m.id)}" aria-label="${esc(v.name)} 的階段">${STAGES.map(([k,l])=>`<option value="${k}"${k===s?' selected':''}>${l}</option>`).join('')}</select>
       <button class="copy" type="button" data-copy="${esc(wx)}">WA 範本：${esc(wt)}</button>
-      <button class="lk" type="button" data-lg="${esc(m.id)}">記跟進</button><button class="lk" type="button" data-le="${esc(m.id)}">編輯</button></div>
+      <button class="lk" type="button" data-lg="${esc(m.id)}">記跟進</button></div>
+    <div class="lact"><button class="ghost sm" type="button" data-le="${esc(m.id)}">✏️ 編輯</button><button class="ghost sm danger" type="button" data-ld="${esc(m.id)}">${lArm===m.id?'再按一次確定刪除':'🗑 刪除'}</button></div>
     ${openLog===m.id?`<div class="inl"><div class="g2"><label>這次聊了什麼<input type="text" id="lgT" maxlength="300" placeholder="例：說胃風好多了，想買給太太"></label><label>下次跟進日<input type="date" id="lgN" value="${addDays(TODAY,3)}"></label></div><div class="btns"><button type="button" class="ghost" data-lgx>取消</button><button type="button" class="ok2" data-lgs="${esc(m.id)}">儲存跟進</button></div></div>`:''}
     ${openJoin===m.id?`<div class="inl"><b>轉為已入會</b><div class="g2" style="margin-top:6px"><label>推薦人（上線）<select id="jP">${joinedOptions(m.id)}</select></label><label>職級<select id="jR"><option>會員</option><option>經理候選</option><option>經理</option></select></label></div><div class="btns"><button type="button" class="ghost" data-jx>取消</button><button type="button" class="ok2" data-js="${esc(m.id)}">確定入會 → 經營</button></div></div>`:''}
     </div>`}).join('');
@@ -611,6 +613,10 @@ $('#lList').addEventListener('click',async e=>{
   if(t.closest('[data-lgx]')){openLog=null;drawLeads();return}
   if(b=t.closest('[data-lgs]')){const m=byId(b.dataset.lgs);if(!m)return;const txt=$('#lgT').value.trim()||'已聯絡';const nx=$('#lgN').value;openLog=null;document.activeElement.blur();await saveMember(m.id,{...m.v,next:nx,log:addLog(m.v,txt)},'#lStatus');toast('已記錄跟進');drawLeads();return}
   if(b=t.closest('[data-le]')){const m=byId(b.dataset.le);if(m)editLead(m);return}
+  if(b=t.closest('[data-ld]')){const id=b.dataset.ld;if(lArm!==id){lArm=id;drawLeads();setTimeout(()=>{if(lArm===id){lArm=null;drawLeads()}},3000);return}
+    lArm=null;const m=byId(id);if(!m||!db)return;
+    try{for(const k of members.filter(x=>x.v.parent===id))await db.doc('members/'+k.id).set({...k.v,parent:m.v.parent||'',at:Date.now()});await db.doc('members/'+id).delete();if(lEdit===id)resetLead();toast('已刪除「'+m.v.name+'」')}
+    catch(e){setStatus('#lStatus','刪除失敗：請檢查網路後再試一次。',1)}return}
   if(t.closest('[data-jx]')){openJoin=null;drawLeads();return}
   if(b=t.closest('[data-js]')){const m=byId(b.dataset.js);if(!m)return;const o={...m.v,stage:'joined',parent:$('#jP').value,role:$('#jR').value,joined:TODAY,next:addDays(TODAY,7),log:addLog(m.v,'入會 🎉','joined')};openJoin=null;document.activeElement.blur();if(await saveMember(m.id,o,'#lStatus')){toast(m.v.name+' 已入會，移到「經營」');}drawLeads();return}
 });
