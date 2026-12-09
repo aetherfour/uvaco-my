@@ -44,7 +44,7 @@ header p{margin:4px 0 0;color:#cfe3d4;font-size:14px}
 </style>
 <header><div class="wrap">
   <h1>UVACO 大馬拓展口袋手冊</h1>
-  <p>開發 → 跟進 → 經營｜團隊共用一條龍<span id="meLine"></span></p>
+  <p><span class="sub">開發 → 跟進 → 經營｜團隊共用一條龍</span><span id="meLine"></span></p>
 </div></header>
 <nav class="nav" aria-label="階段"><div class="wrap">
   <div class="stages">
@@ -57,7 +57,7 @@ header p{margin:4px 0 0;color:#cfe3d4;font-size:14px}
 <a class="fab" id="fab" href="#leads">＋ 記名單</a>
 
 <style>
-.panel{display:none;padding:20px 0 90px}.panel.on{display:block}
+.panel{display:none;padding-top:20px;padding-bottom:90px}.panel.on{display:block}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .chip{border:1.5px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;min-height:44px;font-weight:500}
 .chip.on{background:var(--g);border-color:var(--g);color:var(--bg)}
@@ -135,12 +135,12 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 .from{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:10px}.from:empty{display:none}
 </style>
 <section class="panel wrap" id="p-calc">
+  <div class="chips" id="presets" style="margin-bottom:6px"></div>
+  <p class="pdesc" id="pDesc" style="margin:0 0 12px"></p>
   <div class="calc">
     <div class="box">
       <h2>輸入每月 SV</h2>
       <div class="from" id="calcFrom"></div>
-      <div class="chips" id="presets" style="margin-bottom:10px"></div>
-      <p class="pdesc" id="pDesc"></p>
       <label class="f" for="iP">個人 SV <small>經理需當月 ≥160</small></label>
       <input type="number" id="iP" inputmode="numeric" min="0">
       <label class="f" for="iG">小組 SV <small>不含個人、不含經理線</small></label>
@@ -191,8 +191,8 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 .cart button{margin-left:auto;background:none;border:1.5px solid #fff8;color:#fff;border-radius:8px;min-height:40px;padding:4px 12px}
 </style>
 <section class="panel wrap" id="p-products">
-  <h2 style="font-size:22px;margin-bottom:6px">產品速查・湊單</h2>
-  <p class="note" style="margin-top:0">售價、SV 取自大馬 DM。先設定要湊多少 SV（預設 160），再按＋－組合，下方即時顯示總 SV、金額和還差多少。1 SV ≈ RM5。</p>
+  <h2 class="ptitle">產品速查・湊單</h2>
+  <p class="note pintro" style="margin-top:0">售價、SV 取自大馬 DM。先設定要湊多少 SV（預設 160），再按＋－組合，下方即時顯示總 SV、金額和還差多少。1 SV ≈ RM5。</p>
   <div class="tgt"><label for="tgSV">要湊多少 SV</label><input type="number" id="tgSV" min="1" inputmode="numeric"><div class="chips" id="tgQuick" style="margin:0"></div></div>
   <div class="chips" id="combos"></div>
   <div class="prods" id="prods"></div>
@@ -404,6 +404,63 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 </div></div>
 <div id="toast" role="status" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s"></div>
 
+<style>
+/* 產品卡：名稱、價格、數量在同一列 */
+.ptitle{font-size:22px;margin-bottom:6px}
+.prod{gap:8px}
+.phd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pn{min-width:0}.pn h3{font-size:18px}
+.pm{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px}
+.prod .qty{margin:0;padding:0;flex:none}
+.say2 summary{cursor:pointer;color:var(--g);font-size:14px;font-weight:700;min-height:32px}
+.say2 .ok,.say2 .ng{margin-top:4px}
+.cart strong small{font-size:14px;font-weight:500;opacity:.85}
+/* ===== 手機版：精簡、資訊優先 ===== */
+@media (max-width:600px){
+  body{font-size:15px}
+  header{padding:10px 0 6px}
+  header h1{font-size:19px}
+  header p{margin:2px 0 0;font-size:13px}
+  header .sub{display:none}
+  #meLine a{margin-left:0}
+  .stages{gap:4px;padding-top:4px}
+  .stg{min-height:0;padding:7px 8px;border-radius:10px;text-align:center}
+  .stg b{font-size:15px}
+  .stg span{display:none}
+  .subs{padding-top:4px;gap:2px}
+  .subs a{padding:7px 11px;font-size:14px;min-height:36px}
+  .panel{padding-top:12px}
+  .box{padding:14px;border-radius:14px}
+  .box h2{font-size:18px}
+  .ptitle,.pintro{display:none}
+  .tgt{padding:10px 12px;gap:8px;margin-bottom:10px}
+  .tgt label{font-size:14px}
+  .tgt input{width:5.5em;min-height:40px;padding:6px 10px}
+  .chip{min-height:38px;padding:6px 12px;font-size:14px}
+  .chips{gap:6px;margin-bottom:10px}
+  .prods{gap:8px}
+  .prod{padding:12px 14px;border-radius:14px;gap:4px}
+  .pn h3{font-size:16px}
+  .prod .qty button{width:40px;height:40px;font-size:20px}
+  .prod .qty{gap:6px}
+  .cart{padding:8px 14px 10px;gap:2px 12px;border-radius:14px 14px 0 0;margin-top:10px}
+  .cart strong{font-size:20px}
+  .cart .cs,.cart .cp{font-size:13px}
+  .cart button{min-height:34px;padding:2px 10px;font-size:13px}
+  .bar{height:6px}
+  .cart .cx{display:none}
+  .calc>.box:last-child{order:-1}
+  .calc .big strong{font-size:36px}
+  .kpis{gap:6px;margin:8px 0 10px}
+  .kpi{padding:8px 4px}.kpi strong{font-size:19px}
+  label.f{margin:10px 0 4px;font-size:14px}
+  .big strong{font-size:40px}
+  .scene h2{font-size:19px}
+  .say{font-size:16px}
+  .lead{padding:10px 12px}
+  .fab{right:12px;bottom:14px;padding:11px 16px}
+}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -533,11 +590,11 @@ $('#tgQuick').addEventListener('click',e=>{const b=e.target.closest('[data-tg]')
 drawQuick();
 $('#combos').innerHTML=combos.map((c,i)=>`<button class="chip" type="button" data-cb="${i}">${esc(c[0])}</button>`).join('');
 $('#combos').addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;cart={...combos[+b.dataset.cb][1]};drawCart()});
-$('#prods').innerHTML=prods.map(p=>`<article class="prod"><div><span class="tag">${esc(p.r)}</span><span class="price">RM${p.p}・${p.sv} SV</span></div><h3>${esc(p.n)}</h3><div class="note">${esc(p.s)}｜適合：${esc(p.w)}</div><div class="ok"><b>可以說</b>　${esc(p.ok)}</div><div class="ng"><b>不要說</b>　${esc(p.ng)}</div><div class="qty"><button type="button" data-q="${p.id}" data-d="-1" aria-label="減少 ${esc(p.n)}">−</button><output id="q-${p.id}">0</output><button type="button" data-q="${p.id}" data-d="1" aria-label="增加 ${esc(p.n)}">＋</button></div></article>`).join('');
+$('#prods').innerHTML=prods.map(p=>`<article class="prod"><div class="phd"><div class="pn"><h3>${esc(p.n)}</h3><div class="pm"><span class="tag">${esc(p.r)}</span><span class="price">RM${p.p}・${p.sv} SV</span></div></div><div class="qty"><button type="button" data-q="${p.id}" data-d="-1" aria-label="減少 ${esc(p.n)}">−</button><output id="q-${p.id}">0</output><button type="button" data-q="${p.id}" data-d="1" aria-label="增加 ${esc(p.n)}">＋</button></div></div><div class="note">${esc(p.s)}｜適合：${esc(p.w)}</div><details class="say2"><summary>怎麼介紹（可以說／不要說）</summary><div class="ok"><b>可以說</b>　${esc(p.ok)}</div><div class="ng"><b>不要說</b>　${esc(p.ng)}</div></details></article>`).join('');
 $('#prods').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q;cart[k]=Math.max(0,(cart[k]||0)+(+b.dataset.d));drawCart()});
 function drawCart(){
   let sv=0,p=0;prods.forEach(x=>{const n=cart[x.id]||0;sv+=n*x.sv;p+=n*x.p;const o=$('#q-'+x.id);if(o)o.textContent=n});
-  $('#cart').innerHTML=`<strong>${sv} SV</strong><span>${rm(p)}</span><span>${!tg?'請輸入目標 SV':sv>=tg?'✓ 已達 '+fmt(tg)+' SV':'目標 '+fmt(tg)+' SV，還差 '+fmt(tg-sv)+' SV（約 '+rm((tg-sv)*5.1)+'）'}</span><button type="button" id="clr">清空</button><div class="bar"><i style="width:${tg?Math.min(100,sv/tg*100):0}%"></i></div>`;
+  $('#cart').innerHTML=`<strong>${sv}<small>／${fmt(tg)} SV</small></strong><span class="cp">${rm(p)}</span><span class="cs">${!tg?'請輸入目標 SV':sv>=tg?'✓ 已達標':'還差 '+fmt(tg-sv)+' SV<span class="cx">（約 '+rm((tg-sv)*5.1)+'）</span>'}</span><button type="button" id="clr">清空</button><div class="bar"><i style="width:${tg?Math.min(100,sv/tg*100):0}%"></i></div>`;
   $('#clr').onclick=()=>{cart={};drawCart()};store.set('cart',cart);
 }
 
