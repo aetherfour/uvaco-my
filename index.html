@@ -48,7 +48,7 @@ header p{margin:4px 0 0;color:#cfe3d4;font-size:14px}
 </div></header>
 <nav class="nav" aria-label="階段"><div class="wrap">
   <div class="stages">
-    <a class="stg" data-stg="dev" href="#scripts"><b>① 開發</b><span id="nDev">話術・試算・產品</span></a>
+    <a class="stg" data-stg="dev" href="#products"><b>① 開發</b><span id="nDev">話術・試算・產品</span></a>
     <a class="stg" data-stg="follow" href="#leads"><b>② 跟進</b><span id="nFollow">名單・每日進度</span></a>
     <a class="stg" data-stg="grow" href="#team"><b>③ 經營</b><span id="nGrow">組織・業績</span></a>
   </div>
@@ -727,10 +727,10 @@ resetTeam();
 
 /* ================= 階段導覽 ================= */
 const ROUTES={scripts:'dev',calc:'dev',products:'dev',rules:'dev',leads:'follow',daily:'follow',team:'grow'};
-const SUBS={dev:[['scripts','話術卡'],['calc','收入試算'],['products','產品與湊單'],['rules','重點摘要']],follow:[['leads','跟進名單'],['daily','每日進度']],grow:[['team','組織與業績']]};
-let lastSub=store.get('lastsub',{dev:'scripts',follow:'leads',grow:'team'});
+const SUBS={dev:[['products','產品與湊單'],['calc','收入試算'],['rules','重點摘要'],['scripts','話術卡']],follow:[['leads','跟進名單'],['daily','每日進度']],grow:[['team','組織與業績']]};
+let lastSub=store.get('lastsub',{dev:'products',follow:'leads',grow:'team'});
 function route(){
-  const h=location.hash.slice(1);const t=ROUTES[h]?h:store.get('tab','scripts');const sg=ROUTES[t];
+  const h=location.hash.slice(1);const t=ROUTES[h]?h:store.get('tab','products');const sg=ROUTES[t];
   lastSub[sg]=t;store.set('lastsub',lastSub);store.set('tab',t);
   Object.keys(ROUTES).forEach(x=>$('#p-'+x).classList.toggle('on',x===t));
   document.querySelectorAll('.stg').forEach(a=>{const on=a.dataset.stg===sg;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');a.href='#'+lastSub[a.dataset.stg]});
