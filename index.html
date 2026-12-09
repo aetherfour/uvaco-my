@@ -379,8 +379,8 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 </style>
 <div class="gate" id="gate" hidden><div class="gbox" role="dialog" aria-modal="true" aria-labelledby="gT">
   <h2 id="gT">進入團隊資料</h2>
-  <p>跟進名單、每日進度、組織表是全團隊共用的，請輸入團隊密碼和你的名字。</p>
-  <label class="f" for="gKey">團隊密碼</label><input type="password" id="gKey" autocomplete="current-password">
+  <p id="gMsg"></p>
+  <div id="gKeyWrap"><label class="f" for="gKey">團隊密碼</label><input type="password" id="gKey" autocomplete="current-password"></div>
   <label class="f" for="gName">你的名字 <small>團隊看到的負責人名稱</small></label><input type="text" id="gName" maxlength="20" autocomplete="name">
   <p class="status err" id="gErr"></p>
   <button class="save" id="gGo" type="button">進入</button>
@@ -530,6 +530,7 @@ function drawCart(){
 const API_URL='https://script.google.com/macros/s/AKfycbzEzu0c3-6zpW55NBkfM6j8PxntfNqfkHjcMF3gdjzjoKh2R4Zzf7WTVcuN7JHxFjuG/exec';
 let db=null,user=null,names={},daily=[],members=[];
 let KEY=store.get('key',''),NAME=store.get('name','');
+{const qk=new URLSearchParams(location.search).get('k');if(qk){KEY=qk.trim();store.set('key',KEY);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 let me=store.get('me','');if(!me){me='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);store.set('me',me)}
 const STAGES=[['new','新認識'],['wa','已留 WhatsApp'],['trial','已試用'],['meet','已約見面'],['customer','成交客戶'],['joined','已入會']];
 const SN=Object.fromEntries(STAGES);
@@ -734,18 +735,18 @@ function makeDb(){return{
     async delete(){const prev=cache[c][id];delete cache[c][id];emit(c);try{await api({action:'delete',col:c,id})}catch(e){if(prev!==undefined)cache[c][id]=prev;emit(c);throw e}}}},
   collection(c){return{onSnapshot(cb,err){subs[c]={cb,err}}}}}}
 function drawMe(){$('#meLine').innerHTML=KEY&&NAME?`<a href="#" id="meSw">👤 ${esc(NAME)}・切換</a>`:(API_URL.startsWith('http')?'<a href="#" id="meSw">輸入團隊密碼</a>':'');const a=$('#meSw');if(a)a.onclick=e=>{e.preventDefault();openGate()}}
-function openGate(){$('#gKey').value='';$('#gName').value=NAME;$('#gErr').textContent='';$('#gate').hidden=false;setTimeout(()=>$('#gKey').focus(),50)}
+function openGate(){const needKey=!KEY;$('#gKeyWrap').style.display=needKey?'block':'none';$('#gMsg').textContent=needKey?'跟進名單、每日進度、組織表是全團隊共用的。請輸入團隊密碼和你的名字（也可以請管理者傳「邀請連結」給你，就不用打密碼）。':'歡迎加入！請輸入你的名字，團隊會看到每筆名單是誰負責的。';$('#gKey').value='';$('#gName').value=NAME;$('#gErr').textContent='';$('#gate').hidden=false;setTimeout(()=>(needKey?$('#gKey'):$('#gName')).focus(),50)}
 $('#gLater').addEventListener('click',()=>{$('#gate').hidden=true;if(DATA_TABS.includes(location.hash.slice(1)))location.hash='scripts'});
 $('#gGo').addEventListener('click',async()=>{
-  const k=$('#gKey').value.trim(),n=$('#gName').value.trim();
+  const k=KEY||$('#gKey').value.trim(),n=$('#gName').value.trim();
   if(!k){$('#gErr').textContent='請輸入團隊密碼';return}if(!n){$('#gErr').textContent='請輸入你的名字';return}
-  const b=$('#gGo');b.disabled=true;b.textContent='確認中…';const oldK=KEY;KEY=k;
+  const b=$('#gGo');b.disabled=true;b.textContent='確認中…';const oldK=KEY;KEY=k;if(!$('#gKey').value&&oldK)$('#gKey').value='';
   try{await api({action:'ping'});NAME=n;store.set('key',KEY);store.set('name',NAME);$('#gate').hidden=true;drawMe();await connect()}
-  catch(e){KEY=oldK;$('#gErr').textContent=/wrong key/.test(e.message)?'團隊密碼不對，請再確認一次。':'連不上資料庫，請檢查網路後再試。'}
+  catch(e){if(/wrong key/.test(e.message)){KEY='';store.set('key','');$('#gErr').textContent=oldK&&!$('#gKey').value?'邀請連結的密碼已失效，請輸入新的團隊密碼。':'團隊密碼不對，請再確認一次。';$('#gKeyWrap').style.display='block'}else{KEY=oldK;$('#gErr').textContent='連不上資料庫，請檢查網路後再試。'}}
   b.disabled=false;b.textContent='進入'});
 $('#gKey').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gName').focus()});
 $('#gName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gGo').click()});
-addEventListener('hashchange',()=>{if(DATA_TABS.includes(location.hash.slice(1))&&!KEY&&API_URL.startsWith('http'))openGate()});
+addEventListener('hashchange',()=>{if(DATA_TABS.includes(location.hash.slice(1))&&(!KEY||!NAME)&&API_URL.startsWith('http'))openGate()});
 async function connect(){
   if(!API_URL.startsWith('http')){st2('工具還沒接上團隊資料庫（管理者設定中）。話術、試算、產品可以先用。',1);return}
   if(!KEY){st2('請先輸入團隊密碼才能使用共用資料。',1);return}
@@ -758,7 +759,7 @@ async function connect(){
 }
 setInterval(()=>{if(db&&!document.hidden)refresh().then(()=>st2('')).catch(()=>{})},30000);
 document.addEventListener('visibilitychange',()=>{if(db&&!document.hidden)refresh().then(()=>st2('')).catch(()=>{})});
-drawMe();connect();if(DATA_TABS.includes(location.hash.slice(1))&&!KEY&&API_URL.startsWith('http'))openGate();
+drawMe();connect();if(API_URL.startsWith('http')&&((DATA_TABS.includes(location.hash.slice(1))&&!KEY)||(KEY&&!NAME)))openGate();
 }
 </script>
 </body>
