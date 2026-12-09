@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVACO 大馬拓展口袋手冊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 業務現場用的口袋手冊，實在、好點、不花俏
+   IDEA: 一條龍漏斗：① 開發 → ② 跟進 → ③ 經營，像 DM 的綠色書口分頁
+   PICTURE: 工具本身：話術卡、名單卡、組織樹、試算大字
+   COLOUR/TYPE: 深綠 + 萊姆綠點綴 + 白；Noto Sans TC
+   LAYOUT: 手機單欄優先，寬螢幕雙欄；階段列黏在頂部 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8f3,#0c1510);--card:light-dark(#fff,#142219);--ink:light-dark(#14251a,#e6efe7);--mute:light-dark(#5b6b60,#9db0a2);--line:light-dark(#dde5da,#24382b);--g:light-dark(#1d5c3a,#7fd19a);--gd:#16492e;--lime:#b6d33c;--warn:light-dark(#b42318,#ff8a7a);--warnbg:light-dark(#fdecea,#3a1612);--soft:light-dark(#eef5e4,#1b2e20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--gd);color:#fff;padding:18px 0 12px}
+header h1{font-size:clamp(22px,5vw,32px);font-weight:900}
+header p{margin:4px 0 0;color:#cfe3d4;font-size:14px}
+.nav{position:sticky;top:0;z-index:6;background:var(--gd);border-bottom:4px solid var(--lime)}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:8px}
+.stg{display:block;text-decoration:none;color:#cfe3d4;border-radius:12px;padding:8px 10px;background:#ffffff12;min-height:52px}
+.stg b{display:block;font-size:16px;color:#fff}
+.stg span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg[aria-current=page]{background:var(--lime);color:#16341f}.stg[aria-current=page] b{color:#16341f}
+.subs{display:flex;gap:4px;overflow-x:auto;padding-top:6px}
+.subs a{flex:none;color:#cfe3d4;text-decoration:none;padding:9px 14px;font-weight:700;border-radius:10px 10px 0 0;min-height:42px;font-size:15px}
+.subs a[aria-current=page]{background:var(--bg);color:var(--g)}
+.fab{position:fixed;right:16px;bottom:18px;z-index:7;background:var(--lime);color:#16341f;font-weight:900;text-decoration:none;padding:13px 18px;border-radius:999px;box-shadow:0 6px 18px #0004}
+</style>
+<header><div class="wrap">
+  <h1>UVACO 大馬拓展口袋手冊</h1>
+  <p>開發 → 跟進 → 經營｜團隊共用一條龍<span id="meLine"></span></p>
+</div></header>
+<nav class="nav" aria-label="階段"><div class="wrap">
+  <div class="stages">
+    <a class="stg" data-stg="dev" href="#scripts"><b>① 開發</b><span id="nDev">話術・試算・產品</span></a>
+    <a class="stg" data-stg="follow" href="#leads"><b>② 跟進</b><span id="nFollow">名單・每日進度</span></a>
+    <a class="stg" data-stg="grow" href="#team"><b>③ 經營</b><span id="nGrow">組織・業績</span></a>
+  </div>
+  <div class="subs" id="subs"></div>
+</div></nav>
+<a class="fab" id="fab" href="#leads">＋ 記名單</a>
+
+<style>
+.panel{display:none;padding:20px 0 90px}.panel.on{display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{border:1.5px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;min-height:44px;font-weight:500}
+.chip.on{background:var(--g);border-color:var(--g);color:var(--bg)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.box h2{font-size:20px;margin-bottom:10px}
+.two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
+label.f{display:block;margin:12px 0 4px;font-weight:700;font-size:15px}
+.f small{font-weight:400;color:var(--mute)}
+input[type=number],input[type=text],input[type=date],input[type=month],select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
+textarea{min-height:76px;resize:vertical}
+.save{width:100%;background:var(--g);color:var(--bg);border:0;border-radius:10px;min-height:48px;font-weight:900;margin-top:14px}
+.save:disabled{opacity:.5}
+.ghost{background:none;border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:6px 14px}
+.danger{color:var(--warn);border-color:var(--warn)}
+.status{font-size:14px;color:var(--mute);margin:0 0 12px}.status:empty{display:none}.status.err{color:var(--warn)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:8px;margin:10px 0 14px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;background:var(--card)}
+.kpi strong{display:block;font-size:22px;color:var(--g);line-height:1.15;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.badge{font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;background:light-dark(#e3f0e6,#1d3324);color:var(--g);white-space:nowrap}
+.badge.y{background:var(--lime);color:#16341f}.badge.w{background:var(--warnbg);color:var(--warn)}
+.copy{border:1.5px solid var(--g);color:var(--g);background:none;border-radius:8px;padding:6px 12px;min-height:40px;font-size:14px}
+.copy.done{background:var(--g);color:var(--bg)}
+.lk{background:none;border:0;color:var(--g);text-decoration:underline;min-height:40px;padding:0 4px;font-size:14px}
+.lk.del{color:var(--warn)}
+</style>
+
+<!-- ① 開發：話術 -->
+<style>
+.funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.funnel div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.funnel strong{display:block;font-size:24px;color:var(--g);line-height:1.1}
+.funnel span{font-size:13px;color:var(--mute)}
+.scene h2{font-size:22px}
+.why{margin:8px 0 12px;color:var(--mute);font-size:15px}
+.step{border-top:1px dashed var(--line);padding:14px 0 6px}
+.step b{display:inline-block;background:var(--lime);color:#16341f;font-size:13px;padding:2px 10px;border-radius:6px;margin-bottom:6px}
+.say{font-size:17px;margin:0 0 8px;white-space:pre-line}
+.tip{margin-top:14px;background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px}
+</style>
+<section class="panel wrap" id="p-scripts">
+  <div class="funnel" aria-label="建議每日漏斗">
+    <div><strong>30</strong><span>每天搭話</span></div><div><strong>10</strong><span>留 WhatsApp</span></div><div><strong>3</strong><span>給試用</span></div><div><strong>1</strong><span>約見面</span></div>
+  </div>
+  <div class="chips" id="sceneChips"></div>
+  <div id="sceneBox" style="display:grid;gap:14px"></div>
+  <p class="note">第一次見面的目標不是成交：現場體驗 → 留 WhatsApp → 按右下「＋ 記名單」→ 2–3 天後跟進。看到對方守時、實在、有經濟壓力、有人脈，才談事業。</p>
+</section>
+
+<!-- ① 開發：試算 -->
+<style>
+.calc{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.calc{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.line{display:flex;gap:8px;align-items:center;margin-top:8px}
+.line span{flex:none;width:3.2em;font-weight:700;color:var(--g)}
+.line .x{flex:none;width:44px;height:44px;border:1.5px solid var(--line);background:none;border-radius:10px;font-size:20px}
+.add{margin-top:10px;width:100%;border:1.5px dashed var(--g);color:var(--g);background:none;border-radius:10px;min-height:46px;font-weight:700}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big strong{font-size:clamp(40px,9vw,60px);font-weight:900;color:var(--g);line-height:1;white-space:nowrap}
+.rank{display:inline-block;background:var(--lime);color:#16341f;font-weight:900;padding:4px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reality{margin-top:14px;border-radius:12px;padding:14px;background:light-dark(#fff7e0,#2c2410);font-size:15px}
+.reality strong{font-size:22px}
+.warnline{color:var(--warn);font-size:14px;margin-top:8px}
+.scen{display:inline-block;background:var(--soft);color:var(--g);font-weight:700;font-size:14px;border-radius:8px;padding:4px 10px;margin:-4px 0 10px}.scen:empty{display:none}
+.pdesc{font-size:14px;color:var(--mute);margin:-6px 0 4px}.pdesc:empty{display:none}
+.ph{font-size:17px;margin:16px 0 4px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border-top:1px solid var(--line);padding:10px 0}
+.pl b{font-size:15px}.pl .amt{font-weight:900;color:var(--g);white-space:nowrap;font-size:17px;align-self:start}
+.pl p{grid-column:1/-1;margin:0;font-size:15px}.pl code{grid-column:1/-1;font-family:inherit;font-size:13px;color:var(--mute)}
+.psum{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:6px}
+.dt{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.dt summary{cursor:pointer;font-weight:700;min-height:28px}
+.gl{margin:8px 0 0;font-size:15px}.gl dt{font-weight:700;color:var(--g);margin-top:8px}.gl dd{margin:2px 0 0}
+.fref{list-style:none;margin:8px 0 0;padding:0;font-size:14px;color:var(--mute)}.fref li{padding:6px 10px;border-radius:8px;margin-top:4px}.fref li.on{background:var(--soft);color:var(--ink)}.fref b{color:var(--g)}
+.gl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0}.gl div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.gl dt{font-weight:900;color:var(--g)}.gl dd{margin:4px 0 0;font-size:15px}.gl .num{font-weight:700;white-space:nowrap}
+.from{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:10px}.from:empty{display:none}
+</style>
+<section class="panel wrap" id="p-calc">
+  <div class="calc">
+    <div class="box">
+      <h2>輸入每月 SV</h2>
+      <div class="from" id="calcFrom"></div>
+      <div class="chips" id="presets" style="margin-bottom:10px"></div>
+      <p class="pdesc" id="pDesc"></p>
+      <label class="f" for="iP">個人 SV <small>經理需當月 ≥160</small></label>
+      <input type="number" id="iP" inputmode="numeric" min="0">
+      <label class="f" for="iG">小組 SV <small>不含個人、不含經理線</small></label>
+      <input type="number" id="iG" inputmode="numeric" min="0">
+      <label class="f" for="iR">還沒上經理時的級別 <small>依歷程累計 SV</small></label>
+      <select id="iR"><option value="0.05">會員 5%（0 SV）</option><option value="0.10">主任 10%（累計 1,200 SV）</option><option value="0.15">副理 15%（累計 6,000 SV）</option><option value="0.20">經理 20%（累計 12,000 SV）</option></select>
+      <label class="f">下線經理線 <small>每條 ≥3,200 SV 才算 1 MR</small></label>
+      <div id="lines"></div>
+      <button class="add" id="addLine" type="button">＋ 新增經理線</button>
+      <label class="f" for="iF">每個家庭每月用多少 SV</label>
+      <select id="iF"><option value="160">160 SV（約 RM820）</option><option value="80">80 SV（約 RM410）</option><option value="40">40 SV（約 RM205）</option></select>
+      <ul class="fref" id="fRef"></ul>
+      <label class="f" for="iX">匯率 <small>1 馬幣 ≈ 新台幣</small></label>
+      <input type="number" id="iX" step="0.1" min="0" inputmode="decimal">
+    </div>
+    <div class="box" aria-live="polite">
+      <h2>預估每月獎金</h2>
+      <div class="scen" id="oScen"></div>
+      <div class="big"><strong id="oTot">RM0</strong><span class="rank" id="oRank">—</span></div>
+      <div class="note" id="oTwd"></div>
+      <table><tbody id="oRows"></tbody></table>
+      <div class="reality" id="oReal"></div>
+      <p class="note">依公司 DM「算給你看」頁的公式：大馬 PV 值 ×3.5；菁英、分紅、獎勵金、旅遊等是 2025 年月平均值，屬分配制，每月浮動，不保證收入。組織獎金依 DM 試算頁用 4%。上經理還需歷程累計 12,000 SV。松柏、長青級的分紅等項目是否適用、藍鑽還需第一代 7 位合格經理與 3 位珍珠級經理，請以公司正式制度為準。</p>
+    </div>
+  </div>
+  <div class="box gloss" style="margin-top:16px">
+    <h2>名詞解釋</h2>
+    <dl class="gl" id="gloss"></dl>
+  </div>
+</section>
+
+<!-- ① 開發：產品 -->
+<style>
+.prods{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.prod h3{font-size:18px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:6px;background:light-dark(#e3f0e6,#1d3324);color:var(--g);margin-right:6px}
+.price{font-weight:700;white-space:nowrap}
+.ok{font-size:14px}.ok b{color:var(--g)}.ng{font-size:14px}.ng b{color:var(--warn)}
+.qty{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:8px}
+.qty button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--g);background:none;color:var(--g);font-size:22px;font-weight:700}
+.qty output{min-width:2ch;text-align:center;font-weight:900;font-size:18px}
+.tgt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}.tgt label{font-weight:700}.tgt input{width:7em}
+.cart{position:sticky;bottom:0;z-index:4;background:var(--gd);color:#fff;border-radius:16px 16px 0 0;padding:12px 16px;margin-top:16px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.cart strong{font-size:22px;white-space:nowrap}
+.bar{flex:1 1 100%;height:10px;border-radius:5px;background:#ffffff33;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);width:0}
+.cart button{margin-left:auto;background:none;border:1.5px solid #fff8;color:#fff;border-radius:8px;min-height:40px;padding:4px 12px}
+</style>
+<section class="panel wrap" id="p-products">
+  <h2 style="font-size:22px;margin-bottom:6px">產品速查・湊單</h2>
+  <p class="note" style="margin-top:0">售價、SV 取自大馬 DM。先設定要湊多少 SV（預設 160），再按＋－組合，下方即時顯示總 SV、金額和還差多少。1 SV ≈ RM5。</p>
+  <div class="tgt"><label for="tgSV">要湊多少 SV</label><input type="number" id="tgSV" min="1" inputmode="numeric"><div class="chips" id="tgQuick" style="margin:0"></div></div>
+  <div class="chips" id="combos"></div>
+  <div class="prods" id="prods"></div>
+  <div class="cart" id="cart"></div>
+</section>
+
+<!-- ① 開發：重點摘要 -->
+<style>
+.rules{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.rules ul{margin:8px 0 0;padding-left:1.2em}.rules li{margin:4px 0}
+.red{background:var(--warnbg);border-color:transparent}.red h2{color:var(--warn)}
+.formula{border-color:var(--g);border-width:2px}
+.fm{margin:12px 0 0;padding:0;list-style:none;counter-reset:f;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.fm li{counter-increment:f;background:var(--soft);border-radius:12px;padding:12px 14px 12px 52px;position:relative}
+.fm li::before{content:counter(f);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--g);color:var(--bg);font-weight:900;display:grid;place-items:center;font-size:15px}
+.fm b{display:block;font-size:16px}.fm span{display:block;font-size:15px;margin-top:2px}
+</style>
+<section class="panel wrap" id="p-rules">
+  <div class="box formula">
+    <h2>藍鑽分享：大馬第一位珍珠的成功方程式</h2>
+    <p class="note" style="margin-top:0">一年內在馬來西亞跟出一位珍珠（當月領到一萬三千多馬幣）的實戰經驗。</p>
+    <ol class="fm">
+      <li><b>挑對人，比會講更重要</b><span>看守時、講話實在、有責任壓力、有企圖心。約時間只會提早不會遲到的人值得投入；愛玩的人談一年也沒用。</span></li>
+      <li><b>依經濟能力分階段拉目標</b><span>手頭緊的先衝「經理」，嚐到成果再說「有一就有二，有二就有三」，第二條經理線一起做，最後衝珍珠。經濟許可的才直接談珍珠。</span></li>
+      <li><b>用體感快的產品打頭陣</b><span>大馬人胃普遍不好，先用衛傑、舒緩膏讓人有感。試用量要夠，例如給 4 顆吃 2–3 天；有感覺之後，再帶益生菌、餐包這類長期吃的產品。</span></li>
+      <li><b>收入要算給他聽</b><span>做經理花多少、領多少；做珍珠花多少、領多少，全部攤開算。真實領到的獎金就是最好的見證。</span></li>
+      <li><b>帶著跑、帶著講</b><span>讓新夥伴每天帶人來談，或帶你出去談，左右鄰居都可以談。帶不來的，就自己上門去講。公司背景要講到讓人有信心，產品差異要講到聽得懂。</span></li>
+      <li><b>人要到場，跟進不能斷</b><span>每個月飛過去陪一次，回台灣後線上持續跟進。只靠電話遙控很難，人到了對方會感動。</span></li>
+    </ol>
+  </div>
+  <div class="rules" style="margin-top:14px">
+    <div class="box red"><h2>不能說：任何跟「病」綁在一起的話</h2>
+      <p>馬來西亞衛生部規定，保健與美容產品不得宣稱預防、治療或診斷高血壓、糖尿病、癌症等列管疾病。口頭、WhatsApp 圖文都可能被當成廣告。</p>
+      <ul><li>DM「個人體驗心得」區：抗腫瘤、防乳癌、抑制胃癌、治 B 肝、降三高——一句都不照念</li><li>「保證有效」「100% 改善」「取代藥物」</li><li>「第一名」「最好的」這類領導地位說法</li></ul></div>
+    <div class="box"><h2>可以說</h2><ul><li>DM「產品特色」：維持消化道機能、調整體質、營養補充</li><li>「我自己吃／用的感受是…」</li><li>台灣上市公司葡萄王集團研發；Halal、MAL 認證（產品有標示者）</li></ul></div>
+    <div class="box"><h2>收入怎麼講</h2><ul><li>一定加上前提：經理要小組每月約 3,200 SV，約 20 個家庭固定在用</li><li>說「以 2025 年平均來算」，不說固定收入</li><li>不鼓勵手頭緊的人刷卡囤貨衝等級</li></ul></div>
+  </div>
+</section>
+
+<!-- ② 跟進：名單 -->
+<style>
+.lead{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--card)}
+.lead.due{border-color:var(--warn)}
+.lead .nm{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.lead .nm b{font-size:17px}
+.lrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.lrow select{width:auto;min-height:40px;padding:6px 10px;font-size:15px}
+.tried{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tried button{border:1px solid var(--line);background:none;border-radius:999px;padding:3px 10px;font-size:13px;min-height:32px}
+.tried button.on{background:var(--soft);border-color:var(--g);color:var(--g);font-weight:700}
+.last{font-size:14px;color:var(--mute);margin-top:6px}
+.inl{margin-top:10px;background:var(--soft);border-radius:12px;padding:12px}
+.inl .g2{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:520px){.inl .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.inl .btns{display:flex;gap:8px;margin-top:10px}.inl .btns button{flex:1;min-height:44px;border-radius:10px}
+.inl .ok2{background:var(--g);color:var(--bg);border:0;font-weight:700}
+.stagebar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:4px 0 14px}
+.stagebar button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 2px;min-height:56px}
+.stagebar strong{display:block;font-size:20px;color:var(--g);line-height:1.1}
+.stagebar span{font-size:11px;color:var(--mute);display:block}
+.stagebar button.on{border-color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}
+@media(max-width:520px){.stagebar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="panel wrap" id="p-leads">
+  <p class="status" id="lStatus">連線中…</p>
+  <div class="two">
+    <div class="box">
+      <h2 id="lFormTitle">記一個名單</h2>
+      <label class="f" for="lName">名字／稱呼</label>
+      <input type="text" id="lName" maxlength="40" autocomplete="off" placeholder="例：Grab 陳大哥">
+      <label class="f" for="lSource">在哪裡認識</label>
+      <select id="lSource"></select>
+      <label class="f" for="lStage">目前階段</label>
+      <select id="lStage"></select>
+      <label class="f" for="lInterest">對什麼有興趣</label>
+      <select id="lInterest"><option>還不知道</option><option>產品</option><option>事業</option><option>產品＋事業</option></select>
+      <label class="f" for="lNext">下次跟進日</label>
+      <input type="date" id="lNext">
+      <label class="f" for="lNote">備註 <small>痛點、家庭、工作、聊到什麼</small></label>
+      <textarea id="lNote" maxlength="500"></textarea>
+      <button class="save" id="lSave" type="button">存進名單</button>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="ghost" id="lCancel" type="button" style="display:none;flex:1">取消編輯</button>
+        <button class="ghost danger" id="lDel" type="button" style="display:none;flex:1">刪除</button>
+      </div>
+      <p class="note">只記跟進需要的資訊，請勿記錄身分證、銀行或信用卡資料。</p>
+    </div>
+    <div>
+      <div class="chips" id="lScope"></div>
+      <div class="stagebar" id="lBar"></div>
+      <div class="chips" id="lFilter"></div>
+      <div id="lList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ② 跟進：每日進度 -->
+<style>
+.cnt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:6px}
+.cnt>div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.cnt label{font-size:14px;font-weight:700;display:block}.cnt small{color:var(--mute);font-weight:400}
+.stp{display:flex;align-items:center;gap:6px;margin-top:6px}
+.stp button{flex:none;width:42px;height:42px;border-radius:10px;border:1.5px solid var(--g);background:none;color:var(--g);font-size:20px;font-weight:700}
+.stp input{text-align:center;padding:8px 2px}
+.auto{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.entry{border-top:1px solid var(--line);padding:10px 0}
+.entry .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.entry .nums{font-size:14px;color:var(--mute)}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0 4px}
+.meter i{display:block;height:100%;background:var(--g)}.meter i.hit{background:var(--lime)}
+</style>
+<section class="panel wrap" id="p-daily">
+  <p class="status" id="dStatus">連線中…</p>
+  <div class="two">
+    <div class="box">
+      <h2>記錄今天</h2>
+      <label class="f" for="dDate">日期</label>
+      <input type="date" id="dDate">
+      <div class="auto" id="dAuto"></div>
+      <div class="cnt" id="dCnt"></div>
+      <label class="f" for="dSales">當天成交金額 <small>RM</small></label>
+      <input type="number" id="dSales" min="0" inputmode="decimal">
+      <label class="f" for="dNote">備註 <small>今天的心得、明天要跟進誰</small></label>
+      <textarea id="dNote"></textarea>
+      <button class="save" id="dSave" type="button">儲存今天進度</button>
+    </div>
+    <div class="box">
+      <h2>拓展期間累計</h2>
+      <div class="chips" id="dScope" style="margin-top:6px"></div>
+      <div class="kpis" id="dKpi"></div>
+      <div id="dList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 經營：組織與業績 -->
+<style>
+.node{border-left:3px solid var(--line);padding:10px 0 10px 12px;margin-top:8px}
+.node.r{border-left-color:var(--g)}
+.node .nm{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.node .nm b{font-size:17px}
+.nrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px;font-size:14px}
+.nrow input{width:7.5em;min-height:40px;padding:6px 8px}
+.kids{margin-left:clamp(6px,2.5vw,18px)}
+</style>
+<section class="panel wrap" id="p-team">
+  <p class="status" id="tStatus">連線中…</p>
+  <div class="two">
+    <div class="box">
+      <h2 id="tFormTitle">新增已入會夥伴</h2>
+      <p class="note" style="margin-top:0">從跟進名單轉入會的人會自動出現在這裡；這裡也可以直接新增。</p>
+      <label class="f" for="tName">名字</label>
+      <input type="text" id="tName" maxlength="40" autocomplete="off">
+      <label class="f" for="tParent">推薦人（上線）</label>
+      <select id="tParent"></select>
+      <label class="f" for="tRole">職級</label>
+      <select id="tRole"><option>會員</option><option>經理候選</option><option>經理</option><option>珍珠級</option></select>
+      <label class="f" for="tJoin">入會日期</label>
+      <input type="date" id="tJoin">
+      <label class="f" for="tNext">下次跟進日</label>
+      <input type="date" id="tNext">
+      <label class="f" for="tNote">備註</label>
+      <textarea id="tNote" maxlength="500"></textarea>
+      <button class="save" id="tSave" type="button">新增</button>
+      <button class="ghost" id="tCancel" type="button" style="display:none;width:100%;margin-top:8px">取消編輯</button>
+    </div>
+    <div class="box">
+      <h2>組織與本月業績</h2>
+      <label class="f" for="tMonth">月份</label>
+      <input type="month" id="tMonth">
+      <div class="kpis" id="tKpi"></div>
+      <div class="chips" id="tFilter"></div>
+      <div id="tTree"></div>
+      <p class="note">小組 SV ＝本人＋所有下線合計。「達 3,200」只是門檻提示，合格經理以公司系統為準（另需當月個人 ≥160、累計 12,000 SV）。按「試算獎金」會把這個人的組織帶進收入試算。</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.gate{position:fixed;inset:0;z-index:20;background:#0009;display:grid;place-items:center;padding:16px}.gate[hidden]{display:none}
+.gbox{background:var(--card);border-radius:18px;padding:22px;width:min(100%,420px)}
+.gbox h2{font-size:22px}.gbox p{font-size:15px;color:var(--mute)}
+#meLine a{color:var(--lime);margin-left:10px}
+</style>
+<div class="gate" id="gate" hidden><div class="gbox" role="dialog" aria-modal="true" aria-labelledby="gT">
+  <h2 id="gT">進入團隊資料</h2>
+  <p>跟進名單、每日進度、組織表是全團隊共用的，請輸入團隊密碼和你的名字。</p>
+  <label class="f" for="gKey">團隊密碼</label><input type="password" id="gKey" autocomplete="current-password">
+  <label class="f" for="gName">你的名字 <small>團隊看到的負責人名稱</small></label><input type="text" id="gName" maxlength="20" autocomplete="name">
+  <p class="status err" id="gErr"></p>
+  <button class="save" id="gGo" type="button">進入</button>
+  <button class="ghost" id="gLater" type="button" style="width:100%;margin-top:8px">先不用，只看話術和試算</button>
+</div></div>
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('uvmy-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('uvmy-'+k,JSON.stringify(v))}catch(e){}}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1600)};
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY=ds(new Date()),MONTH=TODAY.slice(0,7);
+const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return ds(d)};
+const num=v=>Math.max(0,Math.round(+v||0));
+const fmt=n=>Math.round(n).toLocaleString('en');
+const rm=n=>'RM'+fmt(n);
+const inside=el=>{const a=document.activeElement;return a&&el.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
+
+/* ================= 話術 ================= */
+const scenes=[
+{id:'grab',name:'Grab 司機',why:'每趟 20–30 分鐘不被打斷；常是想多賺、久坐、三餐不定時的人，最接近那位珍珠的樣子。',steps:[
+['開場','Uncle／大哥，我從台灣來的，第一次來吉隆坡做事。你開 Grab 多久了？'],['聊天','是全職還是兼職？一天大概開幾個鐘頭？'],
+['找痛點','一直坐著開車，吃飯時間又不準，胃會不會常常不舒服？我們台灣人叫脹氣，你們說「胃風」對吧？'],
+['體驗','我剛好帶著台灣葡萄王集團的舒緩膏，等紅燈的時候擦一點在肚子上，涼涼的會舒服很多。這瓶小的送你試試看。'],
+['留聯絡','我這幾天都在吉隆坡，留個 WhatsApp，你擦了覺得怎樣跟我說一下，我也想知道馬來西亞人用起來有沒有感覺。'],
+['埋種子','我其實也是在做副業。台灣這邊有人開 Grab 開到後來改做這個，有被動收入。不急，你先用產品，有興趣我再跟你說。']],tip:'「埋種子」只在對方說是兼職、想多賺時才講。'},
+{id:'shop',name:'店家老闆',why:'美髮、美甲、按摩、中藥行、小雜貨的老闆有固定熟客，談成一位等於多一個通路。',steps:[
+['開場','老闆娘你好，我從台灣來的。你們店裡的客人多數是熟客嗎？'],
+['切入','我在找馬來西亞的合作夥伴，介紹台灣葡萄王集團的產品，有 Halal 認證。像這個蘆薈凝膠，很多做美容的人拿來給客人做完療程後擦。'],
+['體驗','你先擦擦看，我放兩支在你這邊，你自己用，也可以給熟客試。'],['留聯絡','我後天再來看你，問問你和客人用起來的感覺。留個 WhatsApp 方便約時間。']],tip:'店家先用、先有感，再談「你的熟客也可以跟你買」。'},
+{id:'aunty',name:'早市 Auntie',why:'早市、巴剎、公園晨運、Kopitiam：先聊吃的，再自然帶到健康。',steps:[
+['開場','Auntie 早！這邊早餐哪一攤最好吃？我從台灣來的，想吃道地的。'],
+['切入','Auntie 你看起來好有精神，平常有吃什麼保養嗎？我媽媽在台灣都吃燕麥餐包當早餐，說腸胃比較順。'],
+['體驗','我這邊有試吃包，你拿兩包回去沖給家人喝喝看。'],['留聯絡','留個 WhatsApp，我把怎麼沖的方法傳給你。']],tip:'長輩重人情：隔天再出現在同一攤，比第一次講得多更有用。'},
+{id:'wa',name:'WhatsApp 跟進',why:'大馬主要用 WhatsApp。名單頁的「WA 範本」會依對方階段自動挑一則。',steps:[
+['當天','Hi 大哥，我是今天跟你聊天的台灣朋友 😊 很開心認識你！舒緩膏擦肚子的時候用一點點就好，記得順時鐘輕輕揉。有任何感覺都跟我說哦～'],
+['第 2–3 天','大哥，這兩天擦了覺得怎麼樣？胃風有沒有好一點？我們這週六有一個小型的台灣保健分享，有茶點，你有空可以帶家人來坐坐。'],
+['有感之後','很多跟你一樣常坐的朋友，會用「衛傑＋益生菌」每天保養。我把價格和吃法傳給你參考，不用急，你看看適不適合。']],tip:'傳之前把稱呼改成對方的名字，並在開頭報上你自己的名字。'},
+{id:'biz',name:'轉談事業',why:'只對看到特質的人講：守時、講話實在、有經濟壓力、有人脈。',steps:[
+['開口','我看你做事很實在，講好的時間都準時到。我想跟你分享我在做的副業，你聽聽看就好，不一定要做。'],
+['公司','我們公司是台灣上市公司葡萄王集團，在馬來西亞有直銷執照，號碼是＿＿，你可以上網查。'],
+['收入與前提','做到經理的話，以去年平均來算，每個月大約有三千多馬幣的獎金。但我要老實跟你說，前提是你的團隊每個月要有大約 20 個家庭固定在用產品，不是自己買夠就能領。'],
+['陪伴','你本來人脈就廣，如果你有興趣，前幾個月我會每個月飛過來陪你一起跑。']],tip:'打開「收入試算」現場算給他看，連「需要幾個家庭」一起看。'},
+{id:'obj',name:'異議處理',why:'先認同，再回應，不爭辯。',steps:[
+['「這是不是傳銷？」','是直銷，公司在 KPDN 有登記執照，號碼是＿＿，你可以上網查。母公司葡萄王在台灣是上市公司。收入來自產品真的被用掉，不是靠拉人頭。'],
+['「太貴了」','你可以先從蘆薈凝膠或牙膏開始，一百多馬幣，全家都能用，用了覺得好再說。'],
+['「我已經有在吃別的」','很好啊，表示你很重視健康！那你可以先試這個舒緩膏，它是外用的，跟你吃的不衝突。'],
+['「我沒時間做」','我懂，所以我不會叫你辭職。你本來就會跟人聊天，只是多分享一個好用的東西。我先陪你跑，你看看適不適合。']],tip:'執照號碼出發前跟公司要，填好再用。'}];
+let sc=store.get('filter','all');
+function drawScenes(){
+  $('#sceneChips').innerHTML=[{id:'all',name:'全部'},...scenes].map(s=>`<button class="chip${s.id===sc?' on':''}" data-sc="${s.id}" type="button" aria-pressed="${s.id===sc}">${esc(s.name)}</button>`).join('');
+  $('#sceneBox').innerHTML=(sc==='all'?scenes:scenes.filter(x=>x.id===sc)).map(s=>`<article class="box scene"><h2>${esc(s.name)}</h2><p class="why">${esc(s.why)}</p>`+
+    s.steps.map(([t,x])=>`<div class="step"><b>${esc(t)}</b><p class="say">${esc(x)}</p>${s.id==='wa'?`<button class="copy" type="button" data-copy="${esc(x)}">複製</button>`:''}</div>`).join('')+
+    `<div class="tip">💡 ${esc(s.tip)}</div></article>`).join('');
+}
+$('#sceneChips').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;sc=b.dataset.sc;store.set('filter',sc);drawScenes()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const label=b.textContent;
+  try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='已複製';b.classList.add('done');setTimeout(()=>{b.textContent=label;b.classList.remove('done')},1400)}
+  catch(err){toast('無法自動複製，請長按話術卡文字複製')}});
+
+/* ================= 試算 ================= */
+const presets=[['合格經理',160,3040,[],'個人 160 ＋ 小組 3,040，剛好達到經理門檻'],['經理・小組 6,160',160,6000,[],'個人 160 ＋ 小組 6,000，小組做大一倍'],['珍珠基礎（4 條線）',160,3040,[3200,3200,3200,3200],'自己是經理，再帶出 4 位各 3,200 SV 的經理'],['珍珠＋一條 20 萬線',160,3040,[200000,3200,3200,3200],'4 條經理線中，有一條做到 20 萬 SV']];
+let st=store.get('calc',{P:160,G:3040,L:[],R:'0.05',F:'160',X:7});
+const ranks=m=>m>=10?'藍鑽級':m>=6?'翡翠級':m>=4?'珍珠級':m>=2?'長青級':m>=1?'松柏級':'經理';
+function drawPresets(){const i=st.pre;$('#presets').innerHTML=presets.map((p,k)=>`<button class="chip${k===i?' on':''}" type="button" data-pre="${k}" aria-pressed="${k===i}">${esc(p[0])}</button>`).join('');
+  $('#pDesc').textContent=i!=null&&presets[i]?presets[i][4]:'';
+  $('#oScen').textContent=i!=null&&presets[i]?'情境：'+presets[i][0]:(st.from?'帶入：'+st.from:'自訂數字');}
+function custom(){if(st.pre!=null||st.from){st.pre=null;st.from='';$('#calcFrom').textContent='';drawPresets()}}
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=presets[+b.dataset.pre];st.pre=+b.dataset.pre;st.from='';st.P=p[1];st.G=p[2];st.L=[...p[3]];$('#calcFrom').textContent='';syncInputs();calc();drawPresets()});
+function syncInputs(){$('#iP').value=st.P;$('#iG').value=st.G;$('#iR').value=st.R;$('#iF').value=st.F;$('#iX').value=st.X;drawLines()}
+function drawLines(){$('#lines').innerHTML=st.L.map((v,i)=>`<div class="line"><span>第${i+1}條</span><input type="number" inputmode="numeric" min="0" value="${num(v)}" data-li="${i}" aria-label="第${i+1}條經理線 SV"><button class="x" type="button" data-rm="${i}" aria-label="刪除第${i+1}條">×</button></div>`).join('')||'<p class="note" style="margin:6px 0 0">還沒有經理線</p>'}
+$('#lines').addEventListener('input',e=>{const i=e.target.dataset.li;if(i==null)return;st.L[+i]=+e.target.value||0;custom();calc()});
+$('#lines').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;st.L.splice(+b.dataset.rm,1);custom();drawLines();calc()});
+$('#addLine').addEventListener('click',()=>{st.L.push(3200);custom();drawLines();calc()});
+['iP','iG','iR','iF','iX'].forEach(id=>$('#'+id).addEventListener('input',e=>{const k={iP:'P',iG:'G',iR:'R',iF:'F',iX:'X'}[id];if(k==='P'||k==='G')custom();st[k]=e.target.tagName==='SELECT'?e.target.value:(+e.target.value||0);calc()}));
+function calc(){
+  const P=+st.P||0,G=+st.G||0,L=st.L.map(v=>+v||0);
+  const ml=L.filter(v=>v>=3200),MR=ml.length,S=ml.reduce((a,b)=>a+b,0);
+  const q=P>=160&&P+G>=3200;const rows=[];let rank;
+  if(q){
+    rows.push(['個人銷售｜'+P+' SV × 20% × 3.5',P*.2*3.5],['小組階差｜'+G+' SV × 10% × 3.5（平均）',G*.1*3.5],['菁英：合格經理（2025 平均）',630],['菁英：合格小組（2025 平均）',1610]);
+    if(MR>=1)rows.push(['組織獎金｜'+fmt(S)+' SV × 4% × 3.5',S*.04*3.5]);
+    if(MR>=4)rows.push(['分紅｜840 × '+MR+' MR',840*MR],['獎勵金｜420 × '+MR+' MR',420*MR],['分股｜'+fmt(S)+' SV × 0.0072 × 3.5',S*.0072*3.5],['旅遊｜228 × '+MR+' MR',228*MR]);
+    rank=ranks(MR);
+  }else{const r=+st.R;rows.push(['個人銷售｜'+P+' SV × '+Math.round(r*100)+'% × 3.5',P*r*3.5]);rank='未達合格經理'}
+  rows.forEach(r=>r[1]=Math.floor(r[1]+1e-9));
+  const tot=rows.reduce((a,r)=>a+r[1],0);
+  $('#oTot').textContent=rm(tot);$('#oRank').textContent=rank;
+  $('#oTwd').textContent=st.X>0?'約新台幣 '+fmt(tot*st.X)+' 元（匯率 '+st.X+'）':'';
+  $('#oRows').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${rm(r[1])}</td></tr>`).join('');
+  const all=P+G+L.reduce((a,b)=>a+b,0),fam=Math.ceil(all/(+st.F||160));
+  let msg=`<div>整個組織每月產品流量</div><strong>${fmt(all)} SV ≈ ${rm(all*5.1)}</strong><div>相當於約 <b>${fmt(fam)}</b> 個家庭，每家每月用 ${esc(st.F)} SV</div>`;
+  if(!q)msg+=`<div class="warnline">合格經理需要：當月個人 ≥160 SV、個人＋小組 ≥3,200 SV（目前 ${fmt(P+G)}），且歷程累計 12,000 SV。</div>`;
+  const low=L.filter(v=>v<3200).length;if(low)msg+=`<div class="warnline">有 ${low} 條線未滿 3,200 SV，不算經理線，未列入組織獎金。</div>`;
+  $('#oReal').innerHTML=msg;store.set('calc',st);
+  const X=+st.X||0,tw=v=>X>0?`（約新台幣 ${Number((v*X).toFixed(1))} 元）`:'';
+  $('#gloss').innerHTML=[
+   ['SV／積分','SV 就是「積分」，兩個是同一件事。每樣產品都有固定積分，例如衛傑 40 SV、樟芝益 83 SV。等級和獎金都是用積分來算，不是用售價。'],
+   ['1 SV 等於多少錢？（買產品時）',`照 DM 售價換算，1 SV 大約是 <span class="num">RM5</span>${tw(5)}。例如衛傑 RM209 ÷ 40 SV ≈ RM5.2。`],
+   ['1 SV 等於多少錢？（算獎金時）',`算獎金時，1 SV 用 <span class="num">RM3.5</span>${tw(3.5)} 當基數，這叫「大馬 PV 值」。台灣的 PV 值是 <span class="num">NT$25</span>。所以 160 SV × 3.5 × 20% = RM112。`],
+   ['PV 值','把積分換成錢的換算值：大馬是 3.5（馬幣），台灣是 25（新台幣）。同樣 1 SV，兩邊換算出來的金額差不多。'],
+   ['個人 SV','你自己當月買的產品積分。合格經理每月至少要 160 SV（約 RM800）。'],
+   ['小組 SV','你底下還沒當上經理的夥伴和客人，當月買的積分合計。'],
+   ['經理線／MR','你底下有人做到經理（自己加小組每月滿 3,200 SV），他和他的團隊就算一條經理線，也叫 1 MR。'],
+   ['累計 SV（歷程）','從加入到現在累積的積分，決定你的級別：1,200 主任、6,000 副理、12,000 經理。'],
+   ['合格經理','當月個人滿 160 SV、個人加小組滿 3,200 SV，而且累計滿 12,000 SV。'],
+   ['松柏／長青／珍珠／翡翠／藍鑽','依經理線數升級：1 條松柏、2 條長青、4–5 條珍珠、6–9 條翡翠、10 條藍鑽（藍鑽另有條件）。'],
+   ['入會費與年消費','入會費 RM80，之後每年只要消費 160 SV 就能維持會員資格。'],
+   ['2025 平均','菁英獎金、分紅、獎勵金、旅遊是公司依全體業績分配的，每月會變，試算用的是 2025 年的月平均值。']
+  ].map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
+  $('#fRef').innerHTML=[['160','一家每月花八百多馬幣，例如吃「全家腸胃組」。這是會員每月的門檻，但不是每個客人都會買這麼多。'],['80','一家固定吃一到兩樣，例如益生菌加餐包。對一般家庭比較實際。'],['40','只固定買一樣，例如每月一瓶衛傑。']].map(([k,t])=>`<li class="${String(st.F)===k?'on':''}"><b>${k} SV</b>：${t}</li>`).join('');
+}
+
+/* ================= 產品 ================= */
+const prods=[
+{id:'sto',k:'衛傑',n:'衛傑 Stomart',s:'100 粒／瓶',p:209,sv:40,r:'開門',w:'三餐不定時、常胃脹的人',ok:'維持消化道機能、調整體質；台灣健康食品認證',ng:'治胃潰瘍、抑制胃癌、取代抗生素'},
+{id:'yaya',k:'舒緩膏',n:'YaYa 舒緩膏',s:'7g × 6 瓶',p:205,sv:39,r:'開門',w:'所有人，可現場擦',ok:'清涼舒緩、外用、不含類固醇與抗生素、好攜帶',ng:'消炎止痛的藥效、治呼吸道發炎'},
+{id:'aloe',k:'蘆露',n:'蘆露 Aloe Vera Gel',s:'50g × 3 支',p:105,sv:20,r:'第一單',w:'美容店、曬後、全家',ok:'保濕鎖水、舒緩肌膚乾燥、溫和配方',ng:'100% 阻斷過敏、治傷口'},
+{id:'tp',k:'牙膏',n:'貝益潔牙膏',s:'140g × 3 條',p:110,sv:21,r:'第一單',w:'全家',ok:'GK4 乳酸菌、清新口氣、Halal 認證',ng:'治牙周病、治牙齦炎'},
+{id:'pro',k:'益生菌',n:'康爾喜N 益生菌',s:'2g × 60 條',p:266,sv:52,r:'回購',w:'全家、排便不順',ok:'7 株益生菌、幫助消化、使排便順暢',ng:'預防腸癌、治過敏、抗病毒'},
+{id:'oat',k:'餐包',n:'燕麥餐包 Oatmeal',s:'15g × 30 包',p:189,sv:36,r:'回購',w:'外食族、早餐族、長輩',ok:'營養補充、膳食纖維、可當早餐',ng:'降血壓、降血糖、抗腫瘤'},
+{id:'lip',k:'樟芝益',n:'樟芝益 Liprofac',s:'120 粒／瓶',p:416,sv:83,r:'高單價',w:'長輩、應酬族、常熬夜',ok:'台灣牛樟芝研究、日常保養、調整體質',ng:'抗癌、治 B 肝、降三高'},
+{id:'fem',k:'欣悅康',n:'欣悅康 FemiRely',s:'10g × 30 包',p:400,sv:82,r:'高單價',w:'30 歲以上女性（孕期不建議）',ok:'女性日常調理、溫和補給、Halal 認證',ng:'防乳癌卵巢癌、增加受孕、治經痛'}];
+const combos=[['全家腸胃組',{sto:1,pro:1,oat:1,yaya:1}],['女性保養組',{fem:1,lip:1}],['入門小資組',{aloe:1,tp:1,sto:1}]];
+let cart=store.get('cart',{}),tg=num(store.get('tgsv',160))||160;
+$('#tgSV').value=tg;
+function drawQuick(){$('#tgQuick').innerHTML=[40,80,160,320].map(v=>`<button class="chip${v===tg?' on':''}" type="button" data-tg="${v}" aria-pressed="${v===tg}">${v}</button>`).join('')}
+$('#tgSV').addEventListener('input',e=>{tg=num(e.target.value)||0;store.set('tgsv',tg||160);drawQuick();drawCart()});
+$('#tgQuick').addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;tg=+b.dataset.tg;$('#tgSV').value=tg;store.set('tgsv',tg);drawQuick();drawCart()});
+drawQuick();
+$('#combos').innerHTML=combos.map((c,i)=>`<button class="chip" type="button" data-cb="${i}">${esc(c[0])}</button>`).join('');
+$('#combos').addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;cart={...combos[+b.dataset.cb][1]};drawCart()});
+$('#prods').innerHTML=prods.map(p=>`<article class="prod"><div><span class="tag">${esc(p.r)}</span><span class="price">RM${p.p}・${p.sv} SV</span></div><h3>${esc(p.n)}</h3><div class="note">${esc(p.s)}｜適合：${esc(p.w)}</div><div class="ok"><b>可以說</b>　${esc(p.ok)}</div><div class="ng"><b>不要說</b>　${esc(p.ng)}</div><div class="qty"><button type="button" data-q="${p.id}" data-d="-1" aria-label="減少 ${esc(p.n)}">−</button><output id="q-${p.id}">0</output><button type="button" data-q="${p.id}" data-d="1" aria-label="增加 ${esc(p.n)}">＋</button></div></article>`).join('');
+$('#prods').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q;cart[k]=Math.max(0,(cart[k]||0)+(+b.dataset.d));drawCart()});
+function drawCart(){
+  let sv=0,p=0;prods.forEach(x=>{const n=cart[x.id]||0;sv+=n*x.sv;p+=n*x.p;const o=$('#q-'+x.id);if(o)o.textContent=n});
+  $('#cart').innerHTML=`<strong>${sv} SV</strong><span>${rm(p)}</span><span>${!tg?'請輸入目標 SV':sv>=tg?'✓ 已達 '+fmt(tg)+' SV':'目標 '+fmt(tg)+' SV，還差 '+fmt(tg-sv)+' SV（約 '+rm((tg-sv)*5.1)+'）'}</span><button type="button" id="clr">清空</button><div class="bar"><i style="width:${tg?Math.min(100,sv/tg*100):0}%"></i></div>`;
+  $('#clr').onclick=()=>{cart={};drawCart()};store.set('cart',cart);
+}
+
+/* ================= 共用資料 ================= */
+/* ===== 資料庫設定：部署 Google Apps Script 後，把網址貼在下面 ===== */
+const API_URL='__API_URL__';
+let db=null,user=null,names={},daily=[],members=[];
+let KEY=store.get('key',''),NAME=store.get('name','');
+let me=store.get('me','');if(!me){me='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);store.set('me',me)}
+const STAGES=[['new','新認識'],['wa','已留 WhatsApp'],['trial','已試用'],['meet','已約見面'],['customer','成交客戶'],['joined','已入會']];
+const SN=Object.fromEntries(STAGES);
+const SOURCES=[['grab','Grab 司機'],['shop','店家'],['aunty','早市／公園'],['referral','轉介紹'],['online','線上'],['other','其他']];
+const SRC=Object.fromEntries(SOURCES);
+const stageOf=m=>m.v.stage||(/會員|經理|珍珠/.test(m.v.role||'')?'joined':m.v.role==='客戶'?'customer':'new');
+const mine=m=>!m.v.by||m.v.by===me;
+const byId=id=>members.find(m=>m.id===id);
+const addLog=(v,t,s)=>[...(v.log||[]),{d:TODAY,t:String(t).slice(0,300),s:s||''}].slice(-50);
+const setStatus=(sel,t,err)=>{const e=$(sel);e.textContent=t;e.classList.toggle('err',!!err)};
+async function saveMember(id,o,sel){if(!db){setStatus(sel,'請先輸入團隊密碼才能儲存。',1);openGate();return false}
+  try{await db.doc('members/'+id).set({...o,at:Date.now()});return true}catch(e){setStatus(sel,'沒有存成功：請檢查網路後再試一次。',1);return false}}
+const newId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function resolveNames(){members.forEach(m=>{if(m.v.by&&m.v.byName)names[m.v.by]=m.v.byName});daily.forEach(d=>{if(d.v.uid&&d.v.name)names[d.v.uid]=d.v.name})}
+const who=id=>!id||id===me?'我':(names[id]||'夥伴');
+
+/* ================= 跟進名單 ================= */
+$('#lSource').innerHTML=SOURCES.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+$('#lStage').innerHTML=STAGES.filter(s=>s[0]!=='joined').map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+let lEdit=null,lScope=store.get('lscope','me'),lf='all',openLog=null,openJoin=null,lPending=false,delArm=false;
+function resetLead(src){lEdit=null;delArm=false;$('#lName').value='';$('#lSource').value=src||'grab';$('#lStage').value='wa';$('#lInterest').value='還不知道';$('#lNext').value=addDays(TODAY,2);$('#lNote').value='';$('#lFormTitle').textContent='記一個名單';$('#lSave').textContent='存進名單';$('#lCancel').style.display='none';$('#lDel').style.display='none';$('#lDel').textContent='刪除'}
+resetLead();
+$('#lCancel').addEventListener('click',()=>resetLead());
+$('#lSave').addEventListener('click',async()=>{
+  const name=$('#lName').value.trim();if(!name){$('#lName').focus();return}
+  const stage=$('#lStage').value,b=$('#lSave');b.disabled=true;
+  const f={name,source:$('#lSource').value,stage,interest:$('#lInterest').value,next:$('#lNext').value,note:$('#lNote').value.slice(0,500)};
+  let id,o;
+  if(lEdit&&byId(lEdit)){const v=byId(lEdit).v,was=stageOf(byId(lEdit));id=lEdit;o={...v,...f};if(was!==stage)o.log=addLog(v,'階段 → '+SN[stage],stage)}
+  else{id=newId();o={...f,by:me,byName:NAME,created:TODAY,tried:[],sv:{},parent:'',role:'',log:addLog({},'新增名單（'+SN[stage]+'）',stage)}}
+  if(await saveMember(id,o,'#lStatus')){toast(lEdit?'已更新':'已存進名單');resetLead()}
+  b.disabled=false;
+});
+$('#lDel').addEventListener('click',async()=>{if(!lEdit)return;if(!delArm){delArm=true;$('#lDel').textContent='再按一次確定刪除';return}
+  const id=lEdit;try{for(const k of members.filter(x=>x.v.parent===id))await db.doc('members/'+k.id).set({...k.v,parent:byId(id).v.parent||'',at:Date.now()});await db.doc('members/'+id).delete();toast('已刪除');resetLead()}catch(e){setStatus('#lStatus','刪除失敗：你可能沒有編輯權限。',1)}});
+function editLead(m){lEdit=m.id;delArm=false;$('#lName').value=m.v.name;$('#lSource').value=m.v.source||'other';const s=stageOf(m);$('#lStage').value=s==='joined'?'customer':s;$('#lInterest').value=m.v.interest||'還不知道';$('#lNext').value=m.v.next||'';$('#lNote').value=m.v.note||'';$('#lFormTitle').textContent='編輯：'+m.v.name;$('#lSave').textContent='更新';$('#lCancel').style.display='block';$('#lDel').style.display='block';$('#lDel').textContent='刪除';$('#lName').scrollIntoView({behavior:'smooth',block:'center'})}
+const due=m=>m.v.next&&m.v.next<=TODAY;
+const waFor=s=>{const w=scenes.find(x=>x.id==='wa').steps;return s==='new'?w[0]:s==='wa'||s==='trial'?w[1]:w[2]};
+function joinedOptions(excl){const bad=excl?descendants(excl):new Set();if(excl)bad.add(excl);return '<option value="">（第一代，直接推薦）</option>'+members.filter(m=>stageOf(m)==='joined'&&!bad.has(m.id)).sort((a,b)=>a.v.name.localeCompare(b.v.name,'zh-Hant')).map(m=>`<option value="${esc(m.id)}">${esc(m.v.name)}</option>`).join('')}
+function drawLeads(){
+  if(inside($('#lList'))){lPending=true;return}lPending=false;
+  $('#lScope').innerHTML=[['me','我的名單'],['all','全團隊']].map(([k,l])=>`<button class="chip${k===lScope?' on':''}" type="button" data-ls="${k}" aria-pressed="${k===lScope}">${l}</button>`).join('');
+  const pool=members.filter(m=>lScope==='all'||mine(m));const cnt=k=>pool.filter(m=>stageOf(m)===k).length;
+  $('#lBar').innerHTML=STAGES.map(([k,l])=>`<button type="button" data-lst="${k}" class="${lf===k?'on':''}"><strong>${cnt(k)}</strong><span>${l}</span></button>`).join('');
+  const active=pool.filter(m=>stageOf(m)!=='joined'),todo=active.filter(due).length;
+  $('#lFilter').innerHTML=[['todo','需跟進（'+todo+'）'],['all','進行中（'+active.length+'）']].map(([k,l])=>`<button class="chip${k===lf?' on':''}" type="button" data-lf="${k}">${esc(l)}</button>`).join('');
+  let list=lf==='todo'?active.filter(due):lf==='all'?active:pool.filter(m=>stageOf(m)===lf);
+  list.sort((a,b)=>(a.v.next||'9999').localeCompare(b.v.next||'9999')||(b.v.at||0)-(a.v.at||0));
+  if(!members.length){$('#lList').innerHTML='<p class="note">還沒有名單。陌生開發聊完，就在左邊記下來。</p>';return}
+  if(!list.length){$('#lList').innerHTML=`<p class="note">${lf==='todo'?'今天沒有需要跟進的人 👍':'這個階段目前沒有人。'}</p>`;return}
+  $('#lList').innerHTML=list.map(m=>{const v=m.v,s=stageOf(m),last=(v.log||[]).slice(-1)[0],tried=v.tried||[];
+    const nx=v.next?(v.next<TODAY?`<span class="badge w">逾期 ${esc(v.next.slice(5))}</span>`:v.next===TODAY?'<span class="badge w">今天跟進</span>':`<span class="badge">跟進 ${esc(v.next.slice(5))}</span>`):'';
+    const [wt,wx]=waFor(s);
+    return `<div class="lead${due(m)?' due':''}"><div class="nm"><b>${esc(v.name)}</b><span class="badge y">${esc(SN[s])}</span>${v.source?`<span class="badge">${esc(SRC[v.source]||'')}</span>`:''}${v.interest&&v.interest!=='還不知道'?`<span class="badge">想要：${esc(v.interest)}</span>`:''}${nx}${lScope==='all'?`<span class="note">負責：${esc(who(v.by))}</span>`:''}</div>
+    ${v.note?`<div class="last" style="white-space:pre-line">${esc(v.note)}</div>`:''}
+    <div class="tried" aria-label="試過的產品">${prods.map(p=>`<button type="button" class="${tried.includes(p.id)?'on':''}" data-tr="${esc(m.id)}" data-p="${p.id}" aria-pressed="${tried.includes(p.id)}">${esc(p.k)}</button>`).join('')}</div>
+    ${last?`<div class="last">最近：${esc(last.d.slice(5))} ${esc(last.t)}</div>`:''}
+    <div class="lrow"><select data-lstg="${esc(m.id)}" aria-label="${esc(v.name)} 的階段">${STAGES.map(([k,l])=>`<option value="${k}"${k===s?' selected':''}>${l}</option>`).join('')}</select>
+      <button class="copy" type="button" data-copy="${esc(wx)}">WA 範本：${esc(wt)}</button>
+      <button class="lk" type="button" data-lg="${esc(m.id)}">記跟進</button><button class="lk" type="button" data-le="${esc(m.id)}">編輯</button></div>
+    ${openLog===m.id?`<div class="inl"><div class="g2"><label>這次聊了什麼<input type="text" id="lgT" maxlength="300" placeholder="例：說胃風好多了，想買給太太"></label><label>下次跟進日<input type="date" id="lgN" value="${addDays(TODAY,3)}"></label></div><div class="btns"><button type="button" class="ghost" data-lgx>取消</button><button type="button" class="ok2" data-lgs="${esc(m.id)}">儲存跟進</button></div></div>`:''}
+    ${openJoin===m.id?`<div class="inl"><b>轉為已入會</b><div class="g2" style="margin-top:6px"><label>推薦人（上線）<select id="jP">${joinedOptions(m.id)}</select></label><label>職級<select id="jR"><option>會員</option><option>經理候選</option><option>經理</option></select></label></div><div class="btns"><button type="button" class="ghost" data-jx>取消</button><button type="button" class="ok2" data-js="${esc(m.id)}">確定入會 → 經營</button></div></div>`:''}
+    </div>`}).join('');
+}
+$('#lList').addEventListener('focusout',()=>setTimeout(()=>{if(lPending&&!inside($('#lList')))drawLeads()},50));
+$('#lScope').addEventListener('click',e=>{const b=e.target.closest('[data-ls]');if(!b)return;lScope=b.dataset.ls;store.set('lscope',lScope);drawLeads()});
+$('#lBar').addEventListener('click',e=>{const b=e.target.closest('[data-lst]');if(!b)return;if(b.dataset.lst==='joined'){location.hash='team';return}lf=b.dataset.lst;drawLeads()});
+$('#lFilter').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(!b)return;lf=b.dataset.lf;drawLeads()});
+$('#lList').addEventListener('change',async e=>{const s=e.target.closest("[data-lstg]");if(!s)return;const m=byId(s.dataset.lstg);if(!m)return;
+  if(s.value==='joined'){openJoin=m.id;openLog=null;s.blur();drawLeads();return}
+  const v=m.v;if(await saveMember(m.id,{...v,stage:s.value,log:addLog(v,'階段 → '+SN[s.value],s.value)},'#lStatus'))toast('已改為「'+SN[s.value]+'」');s.blur()});
+$('#lList').addEventListener('click',async e=>{
+  const t=e.target;let b;
+  if(b=t.closest('[data-tr]')){const m=byId(b.dataset.tr);if(!m)return;const tr=new Set(m.v.tried||[]);const p=b.dataset.p;const add=!tr.has(p);add?tr.add(p):tr.delete(p);const o={...m.v,tried:[...tr]};if(add)o.log=addLog(m.v,'試用 '+prods.find(x=>x.id===p).k);await saveMember(m.id,o,'#lStatus');return}
+  if(b=t.closest('[data-lg]')){openLog=openLog===b.dataset.lg?null:b.dataset.lg;openJoin=null;drawLeads();if(openLog)$('#lgT').focus();return}
+  if(t.closest('[data-lgx]')){openLog=null;drawLeads();return}
+  if(b=t.closest('[data-lgs]')){const m=byId(b.dataset.lgs);if(!m)return;const txt=$('#lgT').value.trim()||'已聯絡';const nx=$('#lgN').value;openLog=null;document.activeElement.blur();await saveMember(m.id,{...m.v,next:nx,log:addLog(m.v,txt)},'#lStatus');toast('已記錄跟進');drawLeads();return}
+  if(b=t.closest('[data-le]')){const m=byId(b.dataset.le);if(m)editLead(m);return}
+  if(t.closest('[data-jx]')){openJoin=null;drawLeads();return}
+  if(b=t.closest('[data-js]')){const m=byId(b.dataset.js);if(!m)return;const o={...m.v,stage:'joined',parent:$('#jP').value,role:$('#jR').value,joined:TODAY,next:addDays(TODAY,7),log:addLog(m.v,'入會 🎉','joined')};openJoin=null;document.activeElement.blur();if(await saveMember(m.id,o,'#lStatus')){toast(m.v.name+' 已入會，移到「經營」');}drawLeads();return}
+});
+
+/* ================= 每日進度 ================= */
+const C=[['talk','搭話人數',30],['wa','留 WhatsApp',10],['trial','給試用',3],['meet','約見面',1],['joined','新加入',0]];
+$('#dDate').value=TODAY;
+$('#dCnt').innerHTML=C.map(([k,l,t])=>`<div><label for="c-${k}">${l}${t?` <small>目標 ${t}</small>`:''}</label><div class="stp"><button type="button" data-st="${k}" data-d="-1" aria-label="${l}減一">−</button><input type="number" id="c-${k}" min="0" inputmode="numeric" value="0"><button type="button" data-st="${k}" data-d="1" aria-label="${l}加一">＋</button></div></div>`).join('');
+let dirty=false;
+$('#dCnt').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const i=$('#c-'+b.dataset.st);i.value=Math.max(0,num(i.value)+(+b.dataset.d));dirty=true});
+['#dCnt','#dSales','#dNote'].forEach(s=>$(s).addEventListener('input',()=>dirty=true));
+$('#dDate').addEventListener('change',()=>{dirty=false;fillDaily();drawAuto()});
+function autoStats(date){const my=members.filter(mine);let a={wa:0,trial:0,meet:0,joined:0};
+  my.forEach(m=>{if(m.v.created===date)a.wa++;(m.v.log||[]).forEach(l=>{if(l.d===date&&l.s&&l.s in a&&!(l.s==='wa'))a[l.s]++})});return a}
+function drawAuto(){const d=$('#dDate').value||TODAY,a=autoStats(d);
+  $('#dAuto').innerHTML=`<span>名單自動統計：新名單 ${a.wa}、轉試用 ${a.trial}、約見面 ${a.meet}、入會 ${a.joined}</span><button class="copy" type="button" id="dFill">帶入下方</button>`;
+  $('#dFill').onclick=()=>{$('#c-wa').value=a.wa;$('#c-trial').value=a.trial;$('#c-meet').value=a.meet;$('#c-joined').value=a.joined;dirty=true;toast('已帶入，搭話人數請自己填')}}
+function fillDaily(){if(dirty||!me)return;const d=daily.find(x=>x.id===$('#dDate').value+'_'+me);const v=d?d.v:{};
+  C.forEach(([k])=>$('#c-'+k).value=num(v[k]));$('#dSales').value=v.sales?v.sales:'';$('#dNote').value=v.note||'';$('#dSave').textContent=d?'更新這天進度':'儲存今天進度'}
+$('#dSave').addEventListener('click',async()=>{
+  if(!db||!me){setStatus('#dStatus','請先輸入團隊密碼才能儲存。',1);openGate();return}
+  const date=$('#dDate').value||TODAY;const o={date,uid:me,name:NAME,sales:+(+$('#dSales').value||0).toFixed(2),note:$('#dNote').value.slice(0,1000),at:Date.now()};
+  C.forEach(([k])=>o[k]=num($('#c-'+k).value));const b=$('#dSave');b.disabled=true;b.textContent='儲存中…';
+  try{await db.doc('daily/'+date+'_'+me).set(o);dirty=false;b.textContent='已儲存 ✓';setTimeout(()=>{b.disabled=false;fillDaily()},900)}
+  catch(err){b.disabled=false;b.textContent='儲存今天進度';setStatus('#dStatus','沒有存成功：請檢查網路後再試一次。',1)}});
+let dScope=store.get('dscope','me');
+$('#dScope').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;dScope=b.dataset.sp;store.set('dscope',dScope);drawDaily()});
+async function drawDaily(){
+  $('#dScope').innerHTML=[['me','只看我'],['all','全團隊']].map(([k,l])=>`<button class="chip${k===dScope?' on':''}" type="button" data-sp="${k}" aria-pressed="${k===dScope}">${l}</button>`).join('');
+  const rows=daily.filter(x=>dScope==='all'||x.v.uid===me).sort((a,b)=>b.v.date.localeCompare(a.v.date)||b.v.at-a.v.at);
+  const sum=k=>rows.reduce((a,r)=>a+(+r.v[k]||0),0);const days=new Set(rows.map(r=>r.v.date)).size;
+  $('#dKpi').innerHTML=[['天數',fmt(days)],['搭話',fmt(sum('talk'))],['WhatsApp',fmt(sum('wa'))],['試用',fmt(sum('trial'))],['見面',fmt(sum('meet'))],['新加入',fmt(sum('joined'))],['成交',rm(sum('sales'))]].map(([l,v])=>`<div class="kpi"><strong>${esc(v)}</strong><span>${l}</span></div>`).join('');
+  if(!rows.length){$('#dList').innerHTML='<p class="note">還沒有記錄。每天收工前花 1 分鐘填一下。</p>';return}
+  if(dScope==='all')await resolveNames(rows.map(r=>r.v.uid));
+  $('#dList').innerHTML=rows.map(r=>{const v=r.v,p=Math.min(100,(+v.talk||0)/30*100);
+    return `<div class="entry"><div class="top"><span>${esc(v.date)}${dScope==='all'?'・'+esc(who(v.uid)):''}</span><span>${v.sales?esc(rm(v.sales)):''}</span></div><div class="meter" title="搭話 / 目標 30"><i class="${p>=100?'hit':''}" style="width:${p}%"></i></div><div class="nums">搭話 ${num(v.talk)}／30　WhatsApp ${num(v.wa)}／10　試用 ${num(v.trial)}／3　見面 ${num(v.meet)}／1${num(v.joined)?'　新加入 '+num(v.joined):''}</div>${v.note?`<div style="font-size:14px;margin-top:4px;white-space:pre-line">${esc(v.note)}</div>`:''}</div>`}).join('');
+}
+
+/* ================= 經營：組織 ================= */
+let tEdit=null,month=store.get('tmonth',MONTH),tf='all',tPending=false,armed=null;
+$('#tMonth').value=month;$('#tJoin').value=TODAY;
+$('#tMonth').addEventListener('change',e=>{month=e.target.value||MONTH;store.set('tmonth',month);drawTeam()});
+$('#tFilter').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;tf=b.dataset.tf;drawTeam()});
+const joinedList=()=>members.filter(m=>stageOf(m)==='joined');
+const jParent=m=>{const p=byId(m.v.parent);return p&&stageOf(p)==='joined'?p.id:''};
+function descendants(id){const out=new Set();const walk=i=>joinedList().filter(m=>jParent(m)===i).forEach(m=>{if(!out.has(m.id)){out.add(m.id);walk(m.id)}});walk(id);return out}
+const sv=m=>num((m.v.sv||{})[month]);
+let memo={};function gsv(id){if(id in memo)return memo[id];memo[id]=0;const m=byId(id);let t=m?sv(m):0;joinedList().filter(k=>jParent(k)===id).forEach(k=>t+=gsv(k.id));return memo[id]=t}
+function resetTeam(){tEdit=null;$('#tName').value='';$('#tRole').value='會員';$('#tJoin').value=TODAY;$('#tNext').value='';$('#tNote').value='';$('#tFormTitle').textContent='新增已入會夥伴';$('#tSave').textContent='新增';$('#tCancel').style.display='none';$('#tParent').innerHTML=joinedOptions(null)}
+$('#tCancel').addEventListener('click',resetTeam);
+$('#tSave').addEventListener('click',async()=>{
+  const name=$('#tName').value.trim();if(!name){$('#tName').focus();return}
+  const id=tEdit||newId();const old=tEdit&&byId(tEdit)?{...byId(tEdit).v}:{sv:{},by:me,byName:NAME,created:TODAY,tried:[],log:addLog({},'直接新增為已入會','joined')};
+  const o={...old,name,stage:'joined',parent:$('#tParent').value,role:$('#tRole').value,joined:$('#tJoin').value,next:$('#tNext').value,note:$('#tNote').value.slice(0,500)};
+  const b=$('#tSave');b.disabled=true;if(await saveMember(id,o,'#tStatus')){toast(tEdit?'已更新':'已新增');resetTeam()}b.disabled=false});
+$('#tTree').addEventListener('change',async e=>{const i=e.target.closest('[data-sv]');if(!i)return;const m=byId(i.dataset.sv);if(!m)return;
+  await saveMember(m.id,{...m.v,sv:{...(m.v.sv||{}),[month]:num(i.value)}},'#tStatus');i.blur()});
+$('#tTree').addEventListener('focusout',()=>setTimeout(()=>{if(tPending&&!inside($('#tTree')))drawTeam()},50));
+$('#tTree').addEventListener('click',async e=>{
+  const t=e.target;let b;
+  if(b=t.closest('[data-ed]')){const m=byId(b.dataset.ed);if(!m)return;tEdit=m.id;$('#tParent').innerHTML=joinedOptions(m.id);$('#tName').value=m.v.name;$('#tParent').value=jParent(m);$('#tRole').value=/經理候選|經理|珍珠/.test(m.v.role||'')?m.v.role.match(/經理候選|珍珠級|經理/)[0]:'會員';$('#tJoin').value=m.v.joined||'';$('#tNext').value=m.v.next||'';$('#tNote').value=m.v.note||'';$('#tFormTitle').textContent='編輯：'+m.v.name;$('#tSave').textContent='更新';$('#tCancel').style.display='block';$('#tName').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(b=t.closest('[data-calc]')){const m=byId(b.dataset.calc);if(!m)return;let G=0;const L=[];joinedList().filter(k=>jParent(k)===m.id).forEach(k=>{const g=gsv(k.id);g>=3200?L.push(g):G+=g});st.P=sv(m);st.G=G;st.L=L;st.pre=null;st.from=m.v.name+'（'+month+'）';syncInputs();calc();drawPresets();$('#calcFrom').textContent='已帶入「'+m.v.name+'」'+month+' 的組織：個人 '+sv(m)+'、小組 '+fmt(G)+'、經理線 '+L.length+' 條';location.hash='calc';return}
+  if(b=t.closest('[data-dl]')){const id=b.dataset.dl;if(armed!==id){armed=id;b.textContent='再按一次確定刪除';setTimeout(()=>{if(armed===id){armed=null;drawTeam()}},3000);return}
+    armed=null;const m=byId(id);if(!m||!db)return;
+    try{for(const k of members.filter(x=>x.v.parent===id))await db.doc('members/'+k.id).set({...k.v,parent:m.v.parent||'',at:Date.now()});await db.doc('members/'+id).delete();if(tEdit===id)resetTeam();toast('已刪除')}
+    catch(err){setStatus('#tStatus','刪除失敗：你可能沒有編輯權限。',1)}}
+});
+function nodeHtml(m,depth){
+  const own=sv(m),g=gsv(m.id),kids=joinedList().filter(k=>jParent(k)===m.id);
+  const fl=m.v.next?(m.v.next<TODAY?`<span class="badge w">逾期跟進 ${esc(m.v.next.slice(5))}</span>`:m.v.next===TODAY?'<span class="badge w">今天跟進</span>':`<span class="badge">跟進 ${esc(m.v.next.slice(5))}</span>`):'';
+  return `<div class="node${depth===0?' r':''}"><div class="nm"><b>${esc(m.v.name)}</b><span class="badge">${esc(m.v.role||'會員')}</span>${own>=160?'<span class="badge y">個人 160 ✓</span>':''}${g>=3200?'<span class="badge y">小組達 3,200</span>':''}${fl}</div>
+    <div class="nrow"><label>本月個人 SV <input type="number" min="0" inputmode="numeric" value="${own}" data-sv="${esc(m.id)}" aria-label="${esc(m.v.name)} 本月個人 SV"></label><span>小組 SV <b>${fmt(g)}</b></span>${kids.length?`<span>下線 ${kids.length} 人</span>`:''}
+    <button class="lk" type="button" data-calc="${esc(m.id)}">試算獎金</button><button class="lk" type="button" data-ed="${esc(m.id)}">編輯</button><button class="lk del" type="button" data-dl="${esc(m.id)}">刪除</button></div>
+    ${m.v.note?`<div class="note" style="white-space:pre-line">${esc(m.v.note)}</div>`:''}
+    ${kids.length&&tf==='all'?`<div class="kids">${kids.map(k=>nodeHtml(k,depth+1)).join('')}</div>`:''}</div>`;
+}
+function drawTeam(){
+  if(inside($('#tTree'))){tPending=true;return}tPending=false;memo={};
+  const J=joinedList(),roots=J.filter(m=>!jParent(m));
+  const tot=roots.reduce((a,m)=>a+gsv(m.id),0),f=J.filter(due).length,nm=J.filter(m=>(m.v.joined||'').slice(0,7)===month).length;
+  $('#tKpi').innerHTML=[['夥伴',J.length],['本月新入會',nm],['本月總 SV',tot],['個人達 160',J.filter(m=>sv(m)>=160).length],['小組達 3,200',J.filter(m=>gsv(m.id)>=3200).length],['需跟進',f]].map(([l,v])=>`<div class="kpi"><strong>${fmt(v)}</strong><span>${l}</span></div>`).join('');
+  $('#tFilter').innerHTML=[['all','組織樹'],['follow','只看需跟進（'+f+'）']].map(([k,l])=>`<button class="chip${k===tf?' on':''}" type="button" data-tf="${k}" aria-pressed="${k===tf}">${esc(l)}</button>`).join('');
+  if(!tEdit){const cur=$('#tParent').value;$('#tParent').innerHTML=joinedOptions(null);if([...$('#tParent').options].some(o=>o.value===cur))$('#tParent').value=cur}
+  if(!J.length){$('#tTree').innerHTML='<p class="note">還沒有已入會的夥伴。在「跟進名單」把階段改成「已入會」，或從左邊直接新增。</p>';return}
+  const list=tf==='follow'?J.filter(due).sort((a,b)=>a.v.next.localeCompare(b.v.next)):roots.sort((a,b)=>(a.v.joined||'').localeCompare(b.v.joined||''));
+  $('#tTree').innerHTML=list.length?list.map(m=>nodeHtml(m,0)).join(''):'<p class="note">今天沒有需要跟進的夥伴 👍</p>';
+}
+resetTeam();
+
+/* ================= 階段導覽 ================= */
+const ROUTES={scripts:'dev',calc:'dev',products:'dev',rules:'dev',leads:'follow',daily:'follow',team:'grow'};
+const SUBS={dev:[['scripts','話術卡'],['calc','收入試算'],['products','產品與湊單'],['rules','重點摘要']],follow:[['leads','跟進名單'],['daily','每日進度']],grow:[['team','組織與業績']]};
+let lastSub=store.get('lastsub',{dev:'scripts',follow:'leads',grow:'team'});
+function route(){
+  const h=location.hash.slice(1);const t=ROUTES[h]?h:store.get('tab','scripts');const sg=ROUTES[t];
+  lastSub[sg]=t;store.set('lastsub',lastSub);store.set('tab',t);
+  Object.keys(ROUTES).forEach(x=>$('#p-'+x).classList.toggle('on',x===t));
+  document.querySelectorAll('.stg').forEach(a=>{const on=a.dataset.stg===sg;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');a.href='#'+lastSub[a.dataset.stg]});
+  $('#subs').innerHTML=SUBS[sg].map(([k,l])=>`<a href="#${k}"${k===t?' aria-current="page"':''}>${l}</a>`).join('');
+  $('#fab').style.display=t==='scripts'?'block':'none';
+}
+$('#fab').addEventListener('click',()=>{const src={grab:'grab',shop:'shop',aunty:'aunty'}[sc];resetLead(src||'other');setTimeout(()=>$('#lName').focus(),60)});
+addEventListener('hashchange',()=>{route();scrollTo({top:0})});
+function drawCounts(){
+  const my=members.filter(m=>mine(m)&&stageOf(m)!=='joined');const J=joinedList();memo={};
+  $('#nFollow').textContent=my.length?`名單 ${my.length}・需跟進 ${my.filter(due).length}`:'名單・每日進度';
+  $('#nGrow').textContent=J.length?`夥伴 ${J.length}・本月 ${fmt(J.filter(m=>!jParent(m)).reduce((a,m)=>a+gsv(m.id),0))} SV`:'組織・業績';
+}
+
+/* ================= 啟動 ================= */
+drawScenes();syncInputs();calc();drawPresets();drawCart();route();drawLeads();drawDaily();drawAuto();drawTeam();
+const DATA_TABS=['leads','daily','team'];
+const st2=(t,err)=>['#lStatus','#dStatus','#tStatus'].forEach(x=>setStatus(x,t,err));
+async function api(body){
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);
+  try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:KEY}),signal:ctl.signal});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j}finally{clearTimeout(tm)}}
+const cache={members:{},daily:{}},subs={};
+const emit=c=>{const s=subs[c];if(s)s.cb({docs:Object.entries(cache[c]).map(([id,v])=>({id,data:()=>v}))})};
+async function refresh(){const j=await api({action:'list'});['members','daily'].forEach(c=>{cache[c]={};(j.data[c]||[]).forEach(d=>cache[c][d.id]=d.v);emit(c)})}
+function makeDb(){return{
+  doc(p){const [c,id]=p.split('/');return{
+    async set(o){const prev=cache[c][id];cache[c][id]=o;emit(c);try{await api({action:'set',col:c,id,data:o,by:NAME})}catch(e){if(prev===undefined)delete cache[c][id];else cache[c][id]=prev;emit(c);throw e}},
+    async delete(){const prev=cache[c][id];delete cache[c][id];emit(c);try{await api({action:'delete',col:c,id})}catch(e){if(prev!==undefined)cache[c][id]=prev;emit(c);throw e}}}},
+  collection(c){return{onSnapshot(cb,err){subs[c]={cb,err}}}}}}
+function drawMe(){$('#meLine').innerHTML=KEY&&NAME?`<a href="#" id="meSw">👤 ${esc(NAME)}・切換</a>`:(API_URL.startsWith('http')?'<a href="#" id="meSw">輸入團隊密碼</a>':'');const a=$('#meSw');if(a)a.onclick=e=>{e.preventDefault();openGate()}}
+function openGate(){$('#gKey').value='';$('#gName').value=NAME;$('#gErr').textContent='';$('#gate').hidden=false;setTimeout(()=>$('#gKey').focus(),50)}
+$('#gLater').addEventListener('click',()=>{$('#gate').hidden=true;if(DATA_TABS.includes(location.hash.slice(1)))location.hash='scripts'});
+$('#gGo').addEventListener('click',async()=>{
+  const k=$('#gKey').value.trim(),n=$('#gName').value.trim();
+  if(!k){$('#gErr').textContent='請輸入團隊密碼';return}if(!n){$('#gErr').textContent='請輸入你的名字';return}
+  const b=$('#gGo');b.disabled=true;b.textContent='確認中…';const oldK=KEY;KEY=k;
+  try{await api({action:'ping'});NAME=n;store.set('key',KEY);store.set('name',NAME);$('#gate').hidden=true;drawMe();await connect()}
+  catch(e){KEY=oldK;$('#gErr').textContent=/wrong key/.test(e.message)?'團隊密碼不對，請再確認一次。':'連不上資料庫，請檢查網路後再試。'}
+  b.disabled=false;b.textContent='進入'});
+$('#gKey').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gName').focus()});
+$('#gName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gGo').click()});
+addEventListener('hashchange',()=>{if(DATA_TABS.includes(location.hash.slice(1))&&!KEY&&API_URL.startsWith('http'))openGate()});
+async function connect(){
+  if(!API_URL.startsWith('http')){st2('工具還沒接上團隊資料庫（管理者設定中）。話術、試算、產品可以先用。',1);return}
+  if(!KEY){st2('請先輸入團隊密碼才能使用共用資料。',1);return}
+  db=makeDb();st2('連線中…');
+  db.collection('daily').onSnapshot(s=>{daily=s.docs.map(d=>({id:d.id,v:d.data()})).filter(x=>x.v&&x.v.date);resolveNames();fillDaily();drawDaily()});
+  db.collection('members').onSnapshot(s=>{members=s.docs.map(d=>({id:d.id,v:d.data()})).filter(x=>x.v&&x.v.name);resolveNames();drawLeads();drawTeam();drawAuto();drawCounts()});
+  try{await refresh();st2('')}catch(e){
+    if(/wrong key/.test(e.message)){KEY='';store.set('key','');db=null;drawMe();st2('團隊密碼已更換，請重新輸入。',1);openGate()}
+    else st2('暫時連不上資料庫，請檢查網路，稍後會自動重試。',1)}
+}
+setInterval(()=>{if(db&&!document.hidden)refresh().then(()=>st2('')).catch(()=>{})},30000);
+document.addEventListener('visibilitychange',()=>{if(db&&!document.hidden)refresh().then(()=>st2('')).catch(()=>{})});
+drawMe();connect();if(DATA_TABS.includes(location.hash.slice(1))&&!KEY&&API_URL.startsWith('http'))openGate();
+}
+</script>
+</body>
+</html>
