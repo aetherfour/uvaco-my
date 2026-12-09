@@ -194,7 +194,8 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
   <h2 class="ptitle">產品速查・湊單</h2>
   <p class="note pintro" style="margin-top:0">售價、SV 取自大馬 DM。先設定要湊多少 SV（預設 160，可直接修改），再按＋－組合，下方即時顯示總 SV、金額和還差多少。1 SV ≈ RM5。</p>
   <div class="tgt"><label for="tgSV">要湊多少 SV</label><input type="number" id="tgSV" min="1" inputmode="numeric"></div>
-  <div class="chips" id="combos"></div>
+  <div class="chips" id="combos" style="margin-bottom:6px"></div>
+  <p class="cdesc" id="comboDesc"></p>
   <div class="prods" id="prods"></div>
   <div class="cart" id="cart"></div>
 </section>
@@ -414,6 +415,7 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 .prod .qty{margin:0;padding:0;flex:none}
 .say2 summary{cursor:pointer;color:var(--g);font-size:14px;font-weight:700;min-height:32px}
 .say2 .ok,.say2 .ng{margin-top:4px}
+.cdesc{margin:0 0 12px;font-size:14px;background:var(--soft);border-radius:10px;padding:8px 12px}.cdesc:empty{display:none}.cdesc b{color:var(--g)}.cdesc span{color:var(--mute);white-space:nowrap}
 .cart strong small{font-size:14px;font-weight:500;opacity:.85}
 /* ===== 手機版：精簡、資訊優先 ===== */
 @media (max-width:600px){
@@ -587,14 +589,19 @@ $('#tgSV').value=tg;
 function drawQuick(){}
 $('#tgSV').addEventListener('input',e=>{tg=num(e.target.value)||0;store.set('tgsv',tg||160);drawQuick();drawCart()});
 drawQuick();
-$('#combos').innerHTML=combos.map((c,i)=>`<button class="chip" type="button" data-cb="${i}">${esc(c[0])}</button>`).join('');
+function activeCombo(){return combos.findIndex(c=>{const ks=prods.map(p=>p.id);return ks.every(k=>(c[1][k]||0)===(cart[k]||0))})}
+function drawCombos(){const a=activeCombo();
+  $('#combos').innerHTML=combos.map((c,i)=>`<button class="chip${i===a?' on':''}" type="button" data-cb="${i}" aria-pressed="${i===a}">${esc(c[0])}</button>`).join('');
+  if(a<0){$('#comboDesc').textContent='';return}
+  const items=prods.filter(p=>combos[a][1][p.id]);const sv=items.reduce((t,p)=>t+p.sv*combos[a][1][p.id],0),pr=items.reduce((t,p)=>t+p.p*combos[a][1][p.id],0);
+  $('#comboDesc').innerHTML=`<b>${esc(combos[a][0])}</b>：${items.map(p=>esc(p.n)+(combos[a][1][p.id]>1?' ×'+combos[a][1][p.id]:'')).join('、')}<span>｜${sv} SV・${rm(pr)}</span>`}
 $('#combos').addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;cart={...combos[+b.dataset.cb][1]};drawCart()});
 $('#prods').innerHTML=prods.map(p=>`<article class="prod"><div class="phd"><div class="pn"><h3>${esc(p.n)}</h3><div class="pm"><span class="price">RM${p.p}・${p.sv} SV</span></div></div><div class="qty"><button type="button" data-q="${p.id}" data-d="-1" aria-label="減少 ${esc(p.n)}">−</button><output id="q-${p.id}">0</output><button type="button" data-q="${p.id}" data-d="1" aria-label="增加 ${esc(p.n)}">＋</button></div></div><div class="note">${esc(p.s)}｜適合：${esc(p.w)}</div><details class="say2"><summary>怎麼介紹（可以說／不要說）</summary><div class="ok"><b>可以說</b>　${esc(p.ok)}</div><div class="ng"><b>不要說</b>　${esc(p.ng)}</div></details></article>`).join('');
 $('#prods').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q;cart[k]=Math.max(0,(cart[k]||0)+(+b.dataset.d));drawCart()});
 function drawCart(){
   let sv=0,p=0;prods.forEach(x=>{const n=cart[x.id]||0;sv+=n*x.sv;p+=n*x.p;const o=$('#q-'+x.id);if(o)o.textContent=n});
   $('#cart').innerHTML=`<strong>${sv}<small>／${fmt(tg)} SV</small></strong><span class="cp">${rm(p)}</span><span class="cs">${!tg?'請輸入目標 SV':sv>=tg?'✓ 已達標':'還差 '+fmt(tg-sv)+' SV<span class="cx">（約 '+rm((tg-sv)*5.1)+'）</span>'}</span><button type="button" id="clr">清空</button><div class="bar"><i style="width:${tg?Math.min(100,sv/tg*100):0}%"></i></div>`;
-  $('#clr').onclick=()=>{cart={};drawCart()};store.set('cart',cart);
+  $('#clr').onclick=()=>{cart={};drawCart()};store.set('cart',cart);drawCombos();
 }
 
 /* ================= 共用資料 ================= */
