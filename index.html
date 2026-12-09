@@ -192,8 +192,8 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 </style>
 <section class="panel wrap" id="p-products">
   <h2 class="ptitle">產品速查・湊單</h2>
-  <p class="note pintro" style="margin-top:0">售價、SV 取自大馬 DM。先設定要湊多少 SV（預設 160），再按＋－組合，下方即時顯示總 SV、金額和還差多少。1 SV ≈ RM5。</p>
-  <div class="tgt"><label for="tgSV">要湊多少 SV</label><input type="number" id="tgSV" min="1" inputmode="numeric"><div class="chips" id="tgQuick" style="margin:0"></div></div>
+  <p class="note pintro" style="margin-top:0">售價、SV 取自大馬 DM。先設定要湊多少 SV（預設 160，可直接修改），再按＋－組合，下方即時顯示總 SV、金額和還差多少。1 SV ≈ RM5。</p>
+  <div class="tgt"><label for="tgSV">要湊多少 SV</label><input type="number" id="tgSV" min="1" inputmode="numeric"></div>
   <div class="chips" id="combos"></div>
   <div class="prods" id="prods"></div>
   <div class="cart" id="cart"></div>
@@ -584,13 +584,12 @@ const prods=[
 const combos=[['全家腸胃組',{sto:1,pro:1,oat:1,yaya:1}],['女性保養組',{fem:1,lip:1}],['入門小資組',{aloe:1,tp:1,sto:1}]];
 let cart=store.get('cart',{}),tg=num(store.get('tgsv',160))||160;
 $('#tgSV').value=tg;
-function drawQuick(){$('#tgQuick').innerHTML=[40,80,160,320].map(v=>`<button class="chip${v===tg?' on':''}" type="button" data-tg="${v}" aria-pressed="${v===tg}">${v}</button>`).join('')}
+function drawQuick(){}
 $('#tgSV').addEventListener('input',e=>{tg=num(e.target.value)||0;store.set('tgsv',tg||160);drawQuick();drawCart()});
-$('#tgQuick').addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;tg=+b.dataset.tg;$('#tgSV').value=tg;store.set('tgsv',tg);drawQuick();drawCart()});
 drawQuick();
 $('#combos').innerHTML=combos.map((c,i)=>`<button class="chip" type="button" data-cb="${i}">${esc(c[0])}</button>`).join('');
 $('#combos').addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;cart={...combos[+b.dataset.cb][1]};drawCart()});
-$('#prods').innerHTML=prods.map(p=>`<article class="prod"><div class="phd"><div class="pn"><h3>${esc(p.n)}</h3><div class="pm"><span class="tag">${esc(p.r)}</span><span class="price">RM${p.p}・${p.sv} SV</span></div></div><div class="qty"><button type="button" data-q="${p.id}" data-d="-1" aria-label="減少 ${esc(p.n)}">−</button><output id="q-${p.id}">0</output><button type="button" data-q="${p.id}" data-d="1" aria-label="增加 ${esc(p.n)}">＋</button></div></div><div class="note">${esc(p.s)}｜適合：${esc(p.w)}</div><details class="say2"><summary>怎麼介紹（可以說／不要說）</summary><div class="ok"><b>可以說</b>　${esc(p.ok)}</div><div class="ng"><b>不要說</b>　${esc(p.ng)}</div></details></article>`).join('');
+$('#prods').innerHTML=prods.map(p=>`<article class="prod"><div class="phd"><div class="pn"><h3>${esc(p.n)}</h3><div class="pm"><span class="price">RM${p.p}・${p.sv} SV</span></div></div><div class="qty"><button type="button" data-q="${p.id}" data-d="-1" aria-label="減少 ${esc(p.n)}">−</button><output id="q-${p.id}">0</output><button type="button" data-q="${p.id}" data-d="1" aria-label="增加 ${esc(p.n)}">＋</button></div></div><div class="note">${esc(p.s)}｜適合：${esc(p.w)}</div><details class="say2"><summary>怎麼介紹（可以說／不要說）</summary><div class="ok"><b>可以說</b>　${esc(p.ok)}</div><div class="ng"><b>不要說</b>　${esc(p.ng)}</div></details></article>`).join('');
 $('#prods').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q;cart[k]=Math.max(0,(cart[k]||0)+(+b.dataset.d));drawCart()});
 function drawCart(){
   let sv=0,p=0;prods.forEach(x=>{const n=cart[x.id]||0;sv+=n*x.sv;p+=n*x.p;const o=$('#q-'+x.id);if(o)o.textContent=n});
