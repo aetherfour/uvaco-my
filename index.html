@@ -176,6 +176,46 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
   </div>
 </section>
 
+<!-- ① 開發：積分換算 -->
+<style>
+.cv{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.cv{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.cvin{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.cvin label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+.cvin input{font-size:22px;font-weight:700;min-height:54px}
+.cvin .unit{font-weight:400;color:var(--mute);font-size:13px}
+.cvr{display:grid;gap:10px}
+.cvc{border-radius:14px;padding:14px 16px;background:var(--soft)}
+.cvc .t{font-size:14px;color:var(--mute)}
+.cvc .v{font-size:clamp(26px,7vw,34px);font-weight:900;color:var(--g);line-height:1.15;white-space:nowrap}
+.cvc .s{font-size:15px}
+.cvc.bonus{background:light-dark(#fff7e0,#2c2410)}
+.cvt{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+.cvt td{padding:6px 0;border-bottom:1px solid var(--line)}.cvt td:last-child{text-align:right;white-space:nowrap}
+</style>
+<section class="panel wrap" id="p-convert">
+  <div class="cv">
+    <div class="box">
+      <h2>積分換算器</h2>
+      <p class="note" style="margin-top:0">輸入任何一格，其他會自動換算。</p>
+      <div class="cvin">
+        <div><label for="cvSV">SV 積分</label><input type="number" id="cvSV" inputmode="decimal" min="0"></div>
+        <div><label for="cvRM">馬幣 <span class="unit">產品售價</span></label><input type="number" id="cvRM" inputmode="decimal" min="0"></div>
+        <div><label for="cvTW">新台幣 <span class="unit">產品售價</span></label><input type="number" id="cvTW" inputmode="decimal" min="0"></div>
+        <div><label for="cvX">匯率 <span class="unit">1 馬幣 ≈ 新台幣（和收入試算共用）</span></label><input type="number" id="cvX" inputmode="decimal" min="0" step="0.1" style="font-size:16px;min-height:46px;font-weight:400"></div>
+      </div>
+    </div>
+    <div class="box" aria-live="polite">
+      <h2 id="cvTitle">換算結果</h2>
+      <div class="cvr">
+        <div class="cvc"><div class="t">① 買產品要花（售價）</div><div class="v" id="cvBuy">RM0</div><div class="s" id="cvBuyTw"></div><div class="note">依 DM 平均：1 SV ≈ RM5.1，實際依產品略有不同</div></div>
+        <div class="cvc bonus"><div class="t">② 算獎金時的基數</div><div class="v" id="cvBase">RM0</div><div class="s" id="cvBaseTw"></div><div class="note">大馬：1 SV ＝ RM3.5；台灣：1 SV ＝ NT$25</div></div>
+        <div class="cvc"><div class="t">③ 這些積分的個人回饋（依你的級別）</div><table class="cvt"><tbody id="cvBonus"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ① 開發：產品 -->
 <style>
 .prods{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
@@ -434,7 +474,7 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
   .stg b{font-size:15px}
   .stg span{display:none}
   .subs{padding-top:4px;gap:2px}
-  .subs a{padding:7px 11px;font-size:14px;min-height:36px}
+  .subs a{padding:7px 8px;font-size:13px;min-height:36px}
   .panel{padding-top:12px}
   .box{padding:14px;border-radius:14px}
   .box h2{font-size:18px}
@@ -585,6 +625,27 @@ function calc(){
   ].map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
   $('#fRef').innerHTML=[['160','一家每月花八百多馬幣，例如吃「全家腸胃組」。這是會員每月的門檻，但不是每個客人都會買這麼多。'],['80','一家固定吃一到兩樣，例如益生菌加餐包。對一般家庭比較實際。'],['40','只固定買一樣，例如每月一瓶衛傑。']].map(([k,t])=>`<li class="${String(st.F)===k?'on':''}"><b>${k} SV</b>：${t}</li>`).join('');
 }
+
+/* ================= 積分換算 ================= */
+const PRICE=5.1;let cvSV=store.get('cvsv',160);
+function cvDraw(from){
+  const X=+st.X||0;const sv=Math.max(0,+cvSV||0);
+  if(from!=='sv')$('#cvSV').value=sv?+sv.toFixed(1):'';
+  if(from!=='rm')$('#cvRM').value=sv?Math.round(sv*PRICE):'';
+  if(from!=='tw')$('#cvTW').value=sv&&X?Math.round(sv*PRICE*X):'';
+  if(from!=='x')$('#cvX').value=X;
+  const tw=v=>X?'約新台幣 '+fmt(v*X)+' 元':'';
+  $('#cvTitle').textContent=fmt(sv)+' SV 換算結果';
+  $('#cvBuy').textContent=rm(sv*PRICE);$('#cvBuyTw').textContent=tw(sv*PRICE);
+  $('#cvBase').textContent=rm(sv*3.5);$('#cvBaseTw').textContent=(X?'約新台幣 '+fmt(sv*3.5*X)+' 元｜':'')+'台灣制度：NT$'+fmt(sv*25);
+  $('#cvBonus').innerHTML=[['會員',5],['主任',10],['副理',15],['經理',20]].map(([n,r])=>`<tr><td>${n} ${r}%</td><td>${rm(Math.floor(sv*3.5*r/100))}${X?`<span class="note">（NT$${fmt(sv*3.5*r/100*X)}）</span>`:''}</td></tr>`).join('');
+  store.set('cvsv',sv);
+}
+$('#cvSV').addEventListener('input',e=>{cvSV=+e.target.value||0;cvDraw('sv')});
+$('#cvRM').addEventListener('input',e=>{cvSV=(+e.target.value||0)/PRICE;cvDraw('rm')});
+$('#cvTW').addEventListener('input',e=>{const X=+st.X||0;cvSV=X?(+e.target.value||0)/X/PRICE:0;cvDraw('tw')});
+$('#cvX').addEventListener('input',e=>{st.X=+e.target.value||0;$('#iX').value=st.X;calc();cvDraw('x')});
+$('#iX').addEventListener('input',()=>cvDraw('x2'));
 
 /* ================= 產品 ================= */
 const prods=[
@@ -802,8 +863,8 @@ function drawTeam(){
 resetTeam();
 
 /* ================= 階段導覽 ================= */
-const ROUTES={scripts:'dev',calc:'dev',products:'dev',rules:'dev',leads:'follow',daily:'follow',team:'grow'};
-const SUBS={dev:[['products','產品與湊單'],['calc','收入試算'],['rules','重點摘要'],['scripts','話術卡']],follow:[['leads','跟進名單'],['daily','每日進度']],grow:[['team','組織與業績']]};
+const ROUTES={scripts:'dev',calc:'dev',convert:'dev',products:'dev',rules:'dev',leads:'follow',daily:'follow',team:'grow'};
+const SUBS={dev:[['products','產品與湊單'],['calc','收入試算'],['convert','積分換算'],['rules','重點摘要'],['scripts','話術卡']],follow:[['leads','跟進名單'],['daily','每日進度']],grow:[['team','組織與業績']]};
 let lastSub=store.get('lastsub',{dev:'products',follow:'leads',grow:'team'});
 function route(){
   const h=location.hash.slice(1);const t=ROUTES[h]?h:store.get('tab','products');const sg=ROUTES[t];
@@ -823,7 +884,7 @@ function drawCounts(){
 
 /* ================= 啟動 ================= */
 try{if(innerWidth>=860)$('#adjBox').open=true}catch(e){}
-drawScenes();syncInputs();calc();drawPresets();drawCart();route();drawLeads();drawDaily();drawAuto();drawTeam();
+drawScenes();syncInputs();calc();drawPresets();cvDraw();drawCart();route();drawLeads();drawDaily();drawAuto();drawTeam();
 const DATA_TABS=['leads','daily','team'];
 const st2=(t,err)=>['#lStatus','#dStatus','#tStatus'].forEach(x=>setStatus(x,t,err));
 async function api(body){
