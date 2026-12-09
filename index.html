@@ -527,7 +527,7 @@ function drawCart(){
 
 /* ================= 共用資料 ================= */
 /* ===== 資料庫設定：部署 Google Apps Script 後，把網址貼在下面 ===== */
-const API_URL='__API_URL__';
+const API_URL='https://script.google.com/macros/s/AKfycbwnU9TgMBMmd15b5OAtNxtXuN2meewXTVmjzk_a2gjybUNThYJdiBh3MsEetNWK733p/exec';
 let db=null,user=null,names={},daily=[],members=[];
 let KEY=store.get('key',''),NAME=store.get('name','');
 let me=store.get('me','');if(!me){me='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);store.set('me',me)}
