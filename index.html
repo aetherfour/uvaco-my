@@ -244,6 +244,7 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 .tried button{border:1px solid var(--line);background:none;border-radius:999px;padding:3px 10px;font-size:13px;min-height:32px}
 .tried button.on{background:var(--soft);border-color:var(--g);color:var(--g);font-weight:700}
 .last{font-size:14px;color:var(--mute);margin-top:6px}
+.hist{margin-top:6px;font-size:14px;color:var(--mute)}.hist summary{cursor:pointer;min-height:32px}.hist summary span{color:var(--g);margin-left:4px}.hist ul{list-style:none;margin:6px 0 0;padding:8px 10px;background:var(--soft);border-radius:10px}.hist li{padding:3px 0;color:var(--ink)}.hist li span{display:inline-block;width:3.6em;color:var(--mute)}
 .inl{margin-top:10px;background:var(--soft);border-radius:12px;padding:12px}
 .inl .g2{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:520px){.inl .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -587,7 +588,8 @@ function drawLeads(){
     return `<div class="lead${due(m)?' due':''}"><div class="nm"><b>${esc(v.name)}</b><span class="badge y">${esc(SN[s])}</span>${v.source?`<span class="badge">${esc(SRC[v.source]||'')}</span>`:''}${v.interest&&v.interest!=='還不知道'?`<span class="badge">想要：${esc(v.interest)}</span>`:''}${nx}${lScope==='all'?`<span class="note">負責：${esc(who(v.by))}</span>`:''}</div>
     ${v.note?`<div class="last" style="white-space:pre-line">${esc(v.note)}</div>`:''}
     <div class="tried" aria-label="試過的產品">${prods.map(p=>`<button type="button" class="${tried.includes(p.id)?'on':''}" data-tr="${esc(m.id)}" data-p="${p.id}" aria-pressed="${tried.includes(p.id)}">${esc(p.k)}</button>`).join('')}</div>
-    ${last?`<div class="last">最近：${esc(last.d.slice(5))} ${esc(last.t)}</div>`:''}
+    ${tried.length?`<div class="last"><b>已試用：</b>${prods.filter(p=>tried.includes(p.id)).map(p=>esc(p.k)).join('、')}</div>`:''}
+    ${last?((v.log||[]).length>1?`<details class="hist"><summary>最近：${esc(last.d.slice(5))} ${esc(last.t)}<span>（看全部 ${(v.log||[]).length} 筆）</span></summary><ul>${(v.log||[]).slice().reverse().map(l=>`<li><span>${esc(l.d.slice(5))}</span>${esc(l.t)}</li>`).join('')}</ul></details>`:`<div class="last">最近：${esc(last.d.slice(5))} ${esc(last.t)}</div>`):''}
     <div class="lrow"><select data-lstg="${esc(m.id)}" aria-label="${esc(v.name)} 的階段">${STAGES.map(([k,l])=>`<option value="${k}"${k===s?' selected':''}>${l}</option>`).join('')}</select>
       <button class="copy" type="button" data-copy="${esc(wx)}">WA 範本：${esc(wt)}</button>
       <button class="lk" type="button" data-lg="${esc(m.id)}">記跟進</button><button class="lk" type="button" data-le="${esc(m.id)}">編輯</button></div>
