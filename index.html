@@ -132,6 +132,9 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 .gl{margin:8px 0 0;font-size:15px}.gl dt{font-weight:700;color:var(--g);margin-top:8px}.gl dd{margin:2px 0 0}
 .fref{list-style:none;margin:8px 0 0;padding:0;font-size:14px;color:var(--mute)}.fref li{padding:6px 10px;border-radius:8px;margin-top:4px}.fref li.on{background:var(--soft);color:var(--ink)}.fref b{color:var(--g)}
 .gl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0}.gl div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.gl dt{font-weight:900;color:var(--g)}.gl dd{margin:4px 0 0;font-size:15px}.gl .num{font-weight:700;white-space:nowrap}
+.use{padding:0}.use summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px;color:#6b4e00}.use>div{padding:0 14px 14px}.use[open] summary{padding-bottom:6px}
+.use .team{margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffffffaa}.use .team strong{display:block;font-size:17px;margin-bottom:4px}.use .team div{margin-top:4px}
+:root[data-theme=dark] .use .team,.use .team{color:inherit}@media (prefers-color-scheme:dark){.use .team{background:#0003}.use summary{color:#f5d27a}}
 .from{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:10px}.from:empty{display:none}
 </style>
 <section class="panel wrap" id="p-calc">
@@ -162,7 +165,8 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
       <div class="big"><strong id="oTot">RM0</strong><span class="rank" id="oRank">—</span></div>
       <div class="note" id="oTwd"></div>
       <table><tbody id="oRows"></tbody></table>
-      <div class="reality" id="oReal"></div>
+      <div id="oWarn"></div>
+      <details class="reality use" id="oUse"><summary>看看需要多少用量</summary><div id="oReal"></div></details>
       <p class="note">依公司 DM「算給你看」頁的公式：大馬 PV 值 ×3.5；菁英、分紅、獎勵金、旅遊等是 2025 年月平均值，屬分配制，每月浮動，不保證收入。組織獎金依 DM 試算頁用 4%。上經理還需歷程累計 12,000 SV。松柏、長青級的分紅等項目是否適用、藍鑽還需第一代 7 位合格經理與 3 位珍珠級經理，請以公司正式制度為準。</p>
     </div>
   </div>
@@ -551,10 +555,16 @@ function calc(){
   $('#oTwd').textContent=st.X>0?'約新台幣 '+fmt(tot*st.X)+' 元（匯率 '+st.X+'）':'';
   $('#oRows').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${rm(r[1])}</td></tr>`).join('');
   const all=P+G+L.reduce((a,b)=>a+b,0),fam=Math.ceil(all/(+st.F||160));
-  let msg=`<div>整個組織每月產品流量</div><strong>${fmt(all)} SV ≈ ${rm(all*5.1)}</strong><div>相當於約 <b>${fmt(fam)}</b> 個家庭，每家每月用 ${esc(st.F)} SV</div>`;
+  const F=+st.F||160,ownFam=Math.ceil((P+G)/F),lineFam=Math.max(0,fam-ownFam),MRn=L.filter(v=>v>=3200).length,each=Math.max(1,Math.ceil(ownFam/5));
+  let use=`<div>整個團隊每月約 <b>${fmt(all)} SV</b>（約 ${rm(all*5.1)}）的產品用量，相當於約 ${fmt(fam)} 個家庭，每家每月用 ${esc(st.F)} SV。</div>
+    <div class="team"><strong>你不用自己找 ${fmt(fam)} 個家庭</strong>
+    <div>例如你帶 4 位夥伴，你和每位夥伴各照顧約 <b>${fmt(each)}</b> 個家庭的日常用量，你自己的團隊就有約 ${fmt(ownFam)} 個家庭。</div>
+    ${MRn&&lineFam?`<div>其餘約 ${fmt(lineFam)} 個家庭，由你帶出的 ${MRn} 位經理各自的團隊照顧。</div>`:''}
+    <div>你要做的，是照顧好身邊幾個家庭，再把方法教給夥伴。</div></div>`;
+  let msg='';
   if(!q)msg+=`<div class="warnline">合格經理需要：當月個人 ≥160 SV、個人＋小組 ≥3,200 SV（目前 ${fmt(P+G)}），且歷程累計 12,000 SV。</div>`;
   const low=L.filter(v=>v<3200).length;if(low)msg+=`<div class="warnline">有 ${low} 條線未滿 3,200 SV，不算經理線，未列入組織獎金。</div>`;
-  $('#oReal').innerHTML=msg;store.set('calc',st);
+  $('#oReal').innerHTML=use;$('#oWarn').innerHTML=msg;store.set('calc',st);
   const X=+st.X||0,tw=v=>X>0?`（約新台幣 ${Number((v*X).toFixed(1))} 元）`:'';
   $('#gloss').innerHTML=[
    ['SV／積分','SV 就是「積分」，兩個是同一件事。每樣產品都有固定積分，例如衛傑 40 SV、樟芝益 83 SV。等級和獎金都是用積分來算，不是用售價。'],
