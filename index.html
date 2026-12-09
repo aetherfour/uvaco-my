@@ -540,7 +540,7 @@ const mine=m=>!m.v.by||m.v.by===me;
 const byId=id=>members.find(m=>m.id===id);
 const addLog=(v,t,s)=>[...(v.log||[]),{d:TODAY,t:String(t).slice(0,300),s:s||''}].slice(-50);
 const setStatus=(sel,t,err)=>{const e=$(sel);e.textContent=t;e.classList.toggle('err',!!err)};
-async function saveMember(id,o,sel){if(!db){setStatus(sel,'請先輸入團隊密碼才能儲存。',1);openGate();return false}
+async function saveMember(id,o,sel){if(!db){setStatus(sel,API_URL.startsWith('http')?'請先輸入團隊密碼才能儲存。':'團隊資料庫還沒接上，暫時不能儲存。',1);if(API_URL.startsWith('http'))openGate();return false}
   try{await db.doc('members/'+id).set({...o,at:Date.now()});return true}catch(e){setStatus(sel,'沒有存成功：請檢查網路後再試一次。',1);return false}}
 const newId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 async function resolveNames(){members.forEach(m=>{if(m.v.by&&m.v.byName)names[m.v.by]=m.v.byName});daily.forEach(d=>{if(d.v.uid&&d.v.name)names[d.v.uid]=d.v.name})}
@@ -628,7 +628,7 @@ function drawAuto(){const d=$('#dDate').value||TODAY,a=autoStats(d);
 function fillDaily(){if(dirty||!me)return;const d=daily.find(x=>x.id===$('#dDate').value+'_'+me);const v=d?d.v:{};
   C.forEach(([k])=>$('#c-'+k).value=num(v[k]));$('#dSales').value=v.sales?v.sales:'';$('#dNote').value=v.note||'';$('#dSave').textContent=d?'更新這天進度':'儲存今天進度'}
 $('#dSave').addEventListener('click',async()=>{
-  if(!db||!me){setStatus('#dStatus','請先輸入團隊密碼才能儲存。',1);openGate();return}
+  if(!db||!me){setStatus('#dStatus',API_URL.startsWith('http')?'請先輸入團隊密碼才能儲存。':'團隊資料庫還沒接上，暫時不能儲存。',1);if(API_URL.startsWith('http'))openGate();return}
   const date=$('#dDate').value||TODAY;const o={date,uid:me,name:NAME,sales:+(+$('#dSales').value||0).toFixed(2),note:$('#dNote').value.slice(0,1000),at:Date.now()};
   C.forEach(([k])=>o[k]=num($('#c-'+k).value));const b=$('#dSave');b.disabled=true;b.textContent='儲存中…';
   try{await db.doc('daily/'+date+'_'+me).set(o);dirty=false;b.textContent='已儲存 ✓';setTimeout(()=>{b.disabled=false;fillDaily()},900)}
