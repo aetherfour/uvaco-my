@@ -656,7 +656,12 @@ $('#dSave').addEventListener('click',async()=>{
   C.forEach(([k])=>o[k]=num($('#c-'+k).value));const b=$('#dSave');b.disabled=true;b.textContent='儲存中…';
   try{await db.doc('daily/'+date+'_'+me).set(o);dirty=false;b.textContent='已儲存 ✓';setTimeout(()=>{b.disabled=false;fillDaily()},900)}
   catch(err){b.disabled=false;b.textContent='儲存今天進度';setStatus('#dStatus','沒有存成功：請檢查網路後再試一次。',1)}});
-let dScope=store.get('dscope','me');
+let dScope=store.get('dscope','me'),dArm=null;
+$('#dList').addEventListener('click',async e=>{const t=e.target;let b;
+  if(b=t.closest('[data-de]')){const r=daily.find(x=>x.id===b.dataset.de);if(!r)return;$('#dDate').value=r.v.date;dirty=false;fillDaily();drawAuto();$('#dSave').textContent='更新這天進度';$('#dDate').scrollIntoView({behavior:'smooth',block:'center'});toast('已載入 '+r.v.date+' 的紀錄，改好按「更新這天進度」');return}
+  if(b=t.closest('[data-dd]')){const id=b.dataset.dd;if(dArm!==id){dArm=id;drawDaily();setTimeout(()=>{if(dArm===id){dArm=null;drawDaily()}},3000);return}
+    dArm=null;const r=daily.find(x=>x.id===id);if(!r||!db)return;
+    try{await db.doc('daily/'+id).delete();toast('已刪除 '+r.v.date+' 的紀錄');if($('#dDate').value===r.v.date){dirty=false;fillDaily()}}catch(err){setStatus('#dStatus','刪除失敗：請檢查網路後再試一次。',1)}}});
 $('#dScope').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;dScope=b.dataset.sp;store.set('dscope',dScope);drawDaily()});
 async function drawDaily(){
   $('#dScope').innerHTML=[['me','只看我'],['all','全團隊']].map(([k,l])=>`<button class="chip${k===dScope?' on':''}" type="button" data-sp="${k}" aria-pressed="${k===dScope}">${l}</button>`).join('');
@@ -666,7 +671,7 @@ async function drawDaily(){
   if(!rows.length){$('#dList').innerHTML='<p class="note">還沒有記錄。每天收工前花 1 分鐘填一下。</p>';return}
   if(dScope==='all')await resolveNames(rows.map(r=>r.v.uid));
   $('#dList').innerHTML=rows.map(r=>{const v=r.v,p=Math.min(100,(+v.talk||0)/30*100);
-    return `<div class="entry"><div class="top"><span>${esc(v.date)}${dScope==='all'?'・'+esc(who(v.uid)):''}</span><span>${v.sales?esc(rm(v.sales)):''}</span></div><div class="meter" title="搭話 / 目標 30"><i class="${p>=100?'hit':''}" style="width:${p}%"></i></div><div class="nums">搭話 ${num(v.talk)}／30　WhatsApp ${num(v.wa)}／10　試用 ${num(v.trial)}／3　見面 ${num(v.meet)}／1${num(v.joined)?'　新加入 '+num(v.joined):''}</div>${v.note?`<div style="font-size:14px;margin-top:4px;white-space:pre-line">${esc(v.note)}</div>`:''}</div>`}).join('');
+    return `<div class="entry"><div class="top"><span>${esc(v.date)}${dScope==='all'?'・'+esc(who(v.uid)):''}</span><span>${v.sales?esc(rm(v.sales)):''}</span></div><div class="meter" title="搭話 / 目標 30"><i class="${p>=100?'hit':''}" style="width:${p}%"></i></div><div class="nums">搭話 ${num(v.talk)}／30　WhatsApp ${num(v.wa)}／10　試用 ${num(v.trial)}／3　見面 ${num(v.meet)}／1${num(v.joined)?'　新加入 '+num(v.joined):''}</div>${v.note?`<div style="font-size:14px;margin-top:4px;white-space:pre-line">${esc(v.note)}</div>`:''}${v.uid===me?`<div class="lact"><button class="ghost sm" type="button" data-de="${esc(r.id)}">✏️ 編輯</button><button class="ghost sm danger" type="button" data-dd="${esc(r.id)}">${dArm===r.id?'再按一次確定刪除':'🗑 刪除'}</button></div>`:''}</div>`}).join('');
 }
 
 /* ================= 經營：組織 ================= */
