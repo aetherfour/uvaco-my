@@ -135,30 +135,31 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 .use{padding:0}.use summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px;color:#6b4e00}.use>div{padding:0 14px 14px}.use[open] summary{padding-bottom:6px}
 .use .team{margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffffffaa}.use .team strong{display:block;font-size:17px;margin-bottom:4px}.use .team div{margin-top:4px}
 :root[data-theme=dark] .use .team,.use .team{color:inherit}@media (prefers-color-scheme:dark){.use .team{background:#0003}.use summary{color:#f5d27a}}
+.adj{align-self:start}.adj summary{cursor:pointer;font-weight:900;font-size:18px;min-height:32px;color:var(--g)}.adj[open] summary{margin-bottom:4px}
 .from{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:10px}.from:empty{display:none}
 </style>
 <section class="panel wrap" id="p-calc">
   <div class="chips" id="presets" style="margin-bottom:6px"></div>
   <p class="pdesc" id="pDesc" style="margin:0 0 12px"></p>
+  <div class="from" id="calcFrom" style="margin-bottom:12px"></div>
   <div class="calc">
-    <div class="box">
-      <h2>輸入每月 SV</h2>
-      <div class="from" id="calcFrom"></div>
-      <label class="f" for="iP">個人 SV <small>經理需當月 ≥160</small></label>
+    <details class="box adj" id="adjBox">
+      <summary>自己調整數字</summary>
+      <label class="f" for="iP">你自己每月買多少 SV <small>當經理每月至少 160</small></label>
       <input type="number" id="iP" inputmode="numeric" min="0">
-      <label class="f" for="iG">小組 SV <small>不含個人、不含經理線</small></label>
+      <label class="f" for="iG">你帶的夥伴和客人，每月共買多少 SV <small>不含你自己、不含已當上經理的人</small></label>
       <input type="number" id="iG" inputmode="numeric" min="0">
-      <label class="f" for="iR">還沒上經理時的級別 <small>依歷程累計 SV</small></label>
+      <label class="f" for="iR">還沒當上經理時，你目前的級別 <small>依加入以來累積的 SV</small></label>
       <select id="iR"><option value="0.05">會員 5%（0 SV）</option><option value="0.10">主任 10%（累計 1,200 SV）</option><option value="0.15">副理 15%（累計 6,000 SV）</option><option value="0.20">經理 20%（累計 12,000 SV）</option></select>
-      <label class="f">下線經理線 <small>每條 ≥3,200 SV 才算 1 MR</small></label>
+      <label class="f">你帶出的經理（每位一條） <small>填他整個團隊每月的 SV，滿 3,200 才算</small></label>
       <div id="lines"></div>
-      <button class="add" id="addLine" type="button">＋ 新增經理線</button>
-      <label class="f" for="iF">每個家庭每月用多少 SV</label>
+      <button class="add" id="addLine" type="button">＋ 新增一位經理</button>
+      <label class="f" for="iF">每個家庭每月用多少 SV <small>用來換算需要多少用量</small></label>
       <select id="iF"><option value="160">160 SV（約 RM820）</option><option value="80">80 SV（約 RM410）</option><option value="40">40 SV（約 RM205）</option></select>
       <ul class="fref" id="fRef"></ul>
       <label class="f" for="iX">匯率 <small>1 馬幣 ≈ 新台幣</small></label>
       <input type="number" id="iX" step="0.1" min="0" inputmode="decimal">
-    </div>
+    </details>
     <div class="box" aria-live="polite">
       <h2>預估每月獎金</h2>
       <div class="scen" id="oScen"></div>
@@ -536,7 +537,7 @@ function drawPresets(){const i=st.pre;$('#presets').innerHTML=presets.map((p,k)=
 function custom(){if(st.pre!=null||st.from){st.pre=null;st.from='';$('#calcFrom').textContent='';drawPresets()}}
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=presets[+b.dataset.pre];st.pre=+b.dataset.pre;st.from='';st.P=p[1];st.G=p[2];st.L=[...p[3]];$('#calcFrom').textContent='';syncInputs();calc();drawPresets()});
 function syncInputs(){$('#iP').value=st.P;$('#iG').value=st.G;$('#iR').value=st.R;$('#iF').value=st.F;$('#iX').value=st.X;drawLines()}
-function drawLines(){$('#lines').innerHTML=st.L.map((v,i)=>`<div class="line"><span>第${i+1}條</span><input type="number" inputmode="numeric" min="0" value="${num(v)}" data-li="${i}" aria-label="第${i+1}條經理線 SV"><button class="x" type="button" data-rm="${i}" aria-label="刪除第${i+1}條">×</button></div>`).join('')||'<p class="note" style="margin:6px 0 0">還沒有經理線</p>'}
+function drawLines(){$('#lines').innerHTML=st.L.map((v,i)=>`<div class="line"><span>第${i+1}條</span><input type="number" inputmode="numeric" min="0" value="${num(v)}" data-li="${i}" aria-label="第${i+1}條經理線 SV"><button class="x" type="button" data-rm="${i}" aria-label="刪除第${i+1}條">×</button></div>`).join('')||'<p class="note" style="margin:6px 0 0">還沒有帶出經理</p>'}
 $('#lines').addEventListener('input',e=>{const i=e.target.dataset.li;if(i==null)return;st.L[+i]=+e.target.value||0;custom();calc()});
 $('#lines').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;st.L.splice(+b.dataset.rm,1);custom();drawLines();calc()});
 $('#addLine').addEventListener('click',()=>{st.L.push(3200);custom();drawLines();calc()});
@@ -772,7 +773,7 @@ $('#tTree').addEventListener('focusout',()=>setTimeout(()=>{if(tPending&&!inside
 $('#tTree').addEventListener('click',async e=>{
   const t=e.target;let b;
   if(b=t.closest('[data-ed]')){const m=byId(b.dataset.ed);if(!m)return;tEdit=m.id;$('#tParent').innerHTML=joinedOptions(m.id);$('#tName').value=m.v.name;$('#tParent').value=jParent(m);$('#tRole').value=/經理候選|經理|珍珠/.test(m.v.role||'')?m.v.role.match(/經理候選|珍珠級|經理/)[0]:'會員';$('#tJoin').value=m.v.joined||'';$('#tNext').value=m.v.next||'';$('#tNote').value=m.v.note||'';$('#tFormTitle').textContent='編輯：'+m.v.name;$('#tSave').textContent='更新';$('#tCancel').style.display='block';$('#tName').scrollIntoView({behavior:'smooth',block:'center'});return}
-  if(b=t.closest('[data-calc]')){const m=byId(b.dataset.calc);if(!m)return;let G=0;const L=[];joinedList().filter(k=>jParent(k)===m.id).forEach(k=>{const g=gsv(k.id);g>=3200?L.push(g):G+=g});st.P=sv(m);st.G=G;st.L=L;st.pre=null;st.from=m.v.name+'（'+month+'）';syncInputs();calc();drawPresets();$('#calcFrom').textContent='已帶入「'+m.v.name+'」'+month+' 的組織：個人 '+sv(m)+'、小組 '+fmt(G)+'、經理線 '+L.length+' 條';location.hash='calc';return}
+  if(b=t.closest('[data-calc]')){const m=byId(b.dataset.calc);if(!m)return;let G=0;const L=[];joinedList().filter(k=>jParent(k)===m.id).forEach(k=>{const g=gsv(k.id);g>=3200?L.push(g):G+=g});st.P=sv(m);st.G=G;st.L=L;st.pre=null;st.from=m.v.name+'（'+month+'）';syncInputs();calc();drawPresets();$('#calcFrom').textContent='已帶入「'+m.v.name+'」'+month+' 的組織：自己 '+sv(m)+' SV、夥伴和客人 '+fmt(G)+' SV、帶出經理 '+L.length+' 位';location.hash='calc';return}
   if(b=t.closest('[data-dl]')){const id=b.dataset.dl;if(armed!==id){armed=id;b.textContent='再按一次確定刪除';setTimeout(()=>{if(armed===id){armed=null;drawTeam()}},3000);return}
     armed=null;const m=byId(id);if(!m||!db)return;
     try{for(const k of members.filter(x=>x.v.parent===id))await db.doc('members/'+k.id).set({...k.v,parent:m.v.parent||'',at:Date.now()});await db.doc('members/'+id).delete();if(tEdit===id)resetTeam();toast('已刪除')}
@@ -821,6 +822,7 @@ function drawCounts(){
 }
 
 /* ================= 啟動 ================= */
+try{if(innerWidth>=860)$('#adjBox').open=true}catch(e){}
 drawScenes();syncInputs();calc();drawPresets();drawCart();route();drawLeads();drawDaily();drawAuto();drawTeam();
 const DATA_TABS=['leads','daily','team'];
 const st2=(t,err)=>['#lStatus','#dStatus','#tStatus'].forEach(x=>setStatus(x,t,err));
