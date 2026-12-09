@@ -132,7 +132,8 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
 .gl{margin:8px 0 0;font-size:15px}.gl dt{font-weight:700;color:var(--g);margin-top:8px}.gl dd{margin:2px 0 0}
 .fref{list-style:none;margin:8px 0 0;padding:0;font-size:14px;color:var(--mute)}.fref li{padding:6px 10px;border-radius:8px;margin-top:4px}.fref li.on{background:var(--soft);color:var(--ink)}.fref b{color:var(--g)}
 .gl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0}.gl div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.gl dt{font-weight:900;color:var(--g)}.gl dd{margin:4px 0 0;font-size:15px}.gl .num{font-weight:700;white-space:nowrap}
-.use{padding:0}.use summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px;color:#6b4e00}.use>div{padding:0 14px 14px}.use[open] summary{padding-bottom:6px}
+.use{padding:0}.use summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px;color:#6b4e00}.use>div{padding:0 14px 14px}.use .famsel{padding-bottom:8px;margin:0 14px 10px;border-bottom:1px dashed #d9c48a}.use .famsel select{background:var(--card)}
+.use .fref li.on{background:#ffffffaa}.use[open] summary{padding-bottom:6px}
 .use .team{margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffffffaa}.use .team strong{display:block;font-size:17px;margin-bottom:4px}.use .team div{margin-top:4px}
 :root[data-theme=dark] .use .team,.use .team{color:inherit}@media (prefers-color-scheme:dark){.use .team{background:#0003}.use summary{color:#f5d27a}}
 .adj{align-self:start}.adj summary{cursor:pointer;font-weight:900;font-size:18px;min-height:32px;color:var(--g)}.adj[open] summary{margin-bottom:4px}
@@ -154,9 +155,6 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
       <label class="f">你帶出的經理（每位一條） <small>填他整個團隊每月的 SV，滿 3,200 才算</small></label>
       <div id="lines"></div>
       <button class="add" id="addLine" type="button">＋ 新增一位經理</button>
-      <label class="f" for="iF">每個家庭每月用多少 SV <small>用來換算需要多少用量</small></label>
-      <select id="iF"><option value="160">160 SV（約 RM820）</option><option value="80">80 SV（約 RM410）</option><option value="40">40 SV（約 RM205）</option></select>
-      <ul class="fref" id="fRef"></ul>
       <label class="f" for="iX">匯率 <small>1 馬幣 ≈ 新台幣</small></label>
       <input type="number" id="iX" step="0.1" min="0" inputmode="decimal">
     </details>
@@ -167,7 +165,11 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
       <div class="note" id="oTwd"></div>
       <table><tbody id="oRows"></tbody></table>
       <div id="oWarn"></div>
-      <details class="reality use" id="oUse"><summary>看看需要多少用量</summary><div id="oReal"></div></details>
+      <details class="reality use" id="oUse"><summary>看看需要多少用量</summary>
+        <div class="famsel"><label class="f" for="iF" style="margin-top:0">每個家庭每月用多少 SV</label>
+        <select id="iF"><option value="160">160 SV（約 RM820）</option><option value="80">80 SV（約 RM410）</option><option value="40">40 SV（約 RM205）</option></select>
+        <ul class="fref" id="fRef"></ul></div>
+        <div id="oReal"></div></details>
     </div>
   </div>
   <div class="box gloss" style="margin-top:16px">
